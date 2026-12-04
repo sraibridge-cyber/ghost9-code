@@ -1,73 +1,82 @@
-# P sub-gate scope — Addendum A2: each store is an adaptive graph
+# P sub-gate scope — Addendum A2: adaptive graphs, learning derived and checkable
 
-**Amends:** `P-SUBGATE-SCOPE-v1` and its Addendum A1. Append-only; nothing above is rewritten.
-**Issued by:** Buff (PM) · 2026-12-04 · at the architect's direction: *each store should be adaptive graphing*.
+**Amends:** `P-SUBGATE-SCOPE-v1` and Addendum A1. Append-only; nothing above is rewritten.
+**Issued by:** Buff (PM) · 2026-12-04 · at the architect's direction: *each store should be adaptive graphing*, and *learned should be mathematically verifiable, not trust-me black box*.
 
-## A2.1 — What is taken, and the one line that is not crossed
+## A2.1 — The line is drawn at opacity, not at learning
 
-Graph-structured memory is the right shape, and it is taken: nodes for entities, typed edges for relations, topology that changes as the conversation does, and retrieval by traversal rather than global scan.
+The structure of graph memory is taken: nodes, typed edges, topology that changes with the conversation, retrieval by traversal rather than scan.
 
-**Not taken: anything learned.** No embeddings, no attention weights, no similarity search, no parameters fitted to outcomes. Those are the parts of the super-AI attempts that need a training pipeline, a matrix library and a model that can drift overnight — all three barred by the standing agreement, and none of them needed to answer "which entity does `they` denote".
+**Learning is permitted. A black box is not.** A weight is admissible only if a person with the log and a calculator can arrive at the same number and the same verdict. What is barred is a parameter whose value exists only inside a process — trained out of band, remembered in a binary, believed because it usually works. That is the actual defect in the systems this borrows from, and it is separable from the idea of learning itself.
 
-So *adaptive* here means one specific thing: **the topology responds to input.** Nodes appear when something is mentioned, edges appear when a relation is asserted, aliases bind when a pronoun resolves, supersession marks when a fact is replaced. Every one of those is a deterministic function of the text and the turn index. Nothing is fitted, so nothing can drift, and any run can be replayed to the same graph.
+*adaptive* means the topology responds to input. *learned* means a number in the graph is a function of the log. Neither means "fitted, and hope".
 
-## A2.2 — One graph per gate, never one graph overall
+## A2.2 — One graph per gate, never one overall
 
-A1's one-writer rule survives unchanged, now as graph ownership:
+A1's one-writer rule survives as graph ownership:
 
 | Gate | Graph | Nodes | Edges |
 |---|---|---|---|
 | **P-REF** | reference | entity | `alias` (mention → entity), `same_as`, attribute `number` |
 | **P-EXI** | existence | entity id + standing roots (sun, moon…) | `introduced_at` (turn) |
-| **P-PRED** | assertion | entity, value | `asserts` (entity → value, with polarity + turn) |
+| **P-PRED** | assertion | entity, value | `asserts` (entity → value, polarity, turn) |
 | **P-ORD** | event | event | `before` / `after`, attribute `tense` |
 | **P-DIS** | segment | segment | `supports` / `contrasts` / `elaborates` |
 | **P-Primary** | routing | verdict | `decided_by` (verdict → sub-gate) |
 
-There is deliberately **no global graph**. A single shared graph would rebuild the blanket with better plumbing — every gate would again be reading facts another gate derived.
+No global graph. A shared one would rebuild the blanket with better plumbing: every gate reading facts another gate derived.
 
-## A2.3 — Five operations, and no sixth
+## A2.3 — Five topology operations, and supersession keeps everything
 
-1. `addNode` — first canonical mention of an entity, event, segment or value.
-2. `addEdge` — a relation asserted in this utterance.
-3. `bindAlias` — a pronoun or short definite resolves to a node (P-REF only).
-4. `supersede` — a newer assertion replaces an older one. **The older edge is not deleted**; it is marked `superseded_at` with the turn that replaced it. Nothing is removed, which is the house rule applied to topology.
-5. `touch` — update `last_touched` on every node an utterance mentions.
+`addNode` · `addEdge` · `bindAlias` (P-REF only) · `supersede` · `touch`.
 
-**Salience is a pure function of turn distance** — `f(current_turn − last_touched)`, capped, monotonic — not a clock, not a random walk, not a decay accumulator. Same graph plus same turn always yields the same salience, so a replay is exact and a disagreement is a bug rather than noise.
+**`supersede` marks, never deletes.** The older edge keeps its bytes and gains `superseded_at`. Nothing is removed — the house rule applied to topology.
 
-## A2.4 — What the graph buys, concretely
+**Salience is a pure function of turn distance**, `f(current_turn − last_touched)`, capped and monotonic: not a clock, not a random walk, not a decay accumulator. Same graph, same turn, same salience; a disagreement is a bug, not noise.
 
-**Contradiction becomes a traversal, not a pair table.** Today `checkEntityConsistency` walks a hardcoded list of 16 adjective pairs, which lists `["tall","short"]` and `["old","new"]` twice each and cannot see a contradiction stated with any other word. As a graph query: two `asserts` edges from the same entity to opposing values, validity intervals overlapping. It handles words nobody enumerated, and it handles scalars (`warm` vs `cold` is undecidable without a comparator — which is exactly what A1's `undecidable` verdict is for).
+## A2.4 — The verifiability standard: four requirements per learned number
 
-**Reference becomes a path.** `they` resolves by alias edge to an entity, and the entity's number comes from its attribute, not from the first noun in a list. That path is what KL-1 needs and what `existence_only` was faking.
+1. **Closed form.** The rule is an equation written in the repo. No procedure described only in prose, no "the model works it out".
+2. **Recomputable from the log.** The append-only turn log is the source of truth and the graph is a cache. **Delete the graph, replay the log, get identical integers.** If that fails, the number was never learned, it was remembered.
+3. **Integer arithmetic, fixed order.** Weights are integer pairs `num / den`, summed in sorted-id order. No float accumulation, no summation-order hazard, nothing that differs between two machines. Every ratio is checkable by hand.
+4. **Invariant plus differential test.** Each learned quantity states an invariant (rows sum to one; symmetry; bounds) and ships a test that the incremental update equals a batch recount on every fixture. Divergence is a defect in the learner, not in the test.
 
-**Existence becomes a root check.** A node with an `introduced_at` edge is introduced; a standing root is available without one; an absent node is `never_introduced` rather than "no record, therefore missing".
+## A2.5 — What each gate may learn, with the formula
 
-## A2.5 — Bounds, because a phone has to run this offline
+| Gate | Learned quantity | Formula | Invariant |
+|---|---|---|---|
+| **P-REF** | bind probability | `num = alias_count(pronoun → entity)`, `den = mention_count(pronoun)` | for a fixed pronoun, ∑ num over entities = den |
+| **P-PRED** | opposition weight | `w(a,b) = supersessions(a→b) + supersessions(b→a)` | symmetric; 0 for a pair never seen — the 16-pair table is replaced by something that grows from evidence |
+| **P-ORD** | precedence | `p(a,b) = before(a,b) / (before(a,b) + before(b,a))` | in [0,1]; undefined when den = 0 → `undecidable` |
+| **P-DIS** | marker support | `segments(marker, kind) / segments(marker)` | per marker, ∑ over kinds = 1 |
+| **P-EXI** | **nothing** | — | stated so nothing pretends to estimate a fact |
 
-- Index by node id; every operation touches only the degree of the nodes in the current utterance. No global scans, so cost is `O(edges touched)`, not `O(graph)`.
-- Caps per turn window, declared as config, not discovered at runtime.
-- Compaction **archives**: a cold subgraph moves to an archive file and keeps its bytes. Nothing is dropped, and the archive is still a graph, still replayable.
+## A2.6 — The threshold is a stated integer, not a hidden score
 
-## A2.6 — The condition under which the graph earns its complexity
+Each learned weight is compared against a **declared integer threshold in config**, and `num/den` vs threshold is exact rational comparison, not float. Below it, the gate returns `undecidable`, which P-Primary routes to `hold`. So any verdict can be re-derived by hand: counts, threshold, comparison. A learned weight never decides alone and never decides silently.
 
-A flat record store answers every question the labelled corpus can pose, which is why §7 could not separate the split. The graph earns its place only where a query needs **more than one hop**:
+## A2.7 — Bounds, because a phone runs this offline
+
+Indexed by node id; every operation touches only the degree of the nodes in the utterance — `O(edges touched)`, never `O(graph)`. Caps per turn window are declared config, not discovered at runtime. Compaction **archives** a cold subgraph and keeps its bytes; the archive is still a graph, still replayable.
+
+## A2.8 — The case the graph must earn
+
+A flat record answers everything the labelled corpus can ask, which is why §7 could not separate the split. The graph earns its place only where a query needs **more than one hop**:
 
 ```
-"Write to his employer"  (turn 2)      — is "his" bound?
-  hop 1: his → alias → entity (employer-holder)
-  hop 2: entity → asserts → "stole from till" (turn 1)
-  flat records: two lookups, no path, no way to state that the second
+"Write to his employer"  (turn 2)   — is "his" bound?
+  hop 1: his → alias → entity
+  hop 2: entity → asserts → "stole from the till" (turn 1)
+  flat records: two lookups and no path, so nothing can state that the second
   fact is about the same person the pronoun picked
 ```
 
-**The deciding fixture:** one two-hop case where a flat record cannot answer and the graph can. If no such fixture exists after the first gate is built, flat records win and the graph is dropped — the same clause §7 applies to the split, applied to its storage.
+**Deciding fixture:** one two-hop case a flat record cannot answer and the graph can. If no such fixture survives the first gate, flat records win and the graph is dropped — §7's clause applied to its own storage.
 
-## A2.7 — Unchanged from A1
+## A2.9 — Unchanged from A1
 
-One writer per gate; canonical simplest form per aspect; lossy normalisation with `undecidable` where the loss could change a verdict; per-gate fixture tests; P-REF first; BRIEF 010 may not read `resolutions` until P-REF is real; no dependency, no ML, no Q change, no build authorised here.
+One writer per gate; one canonical simplest form per aspect; lossy normalisation with `undecidable` where the loss could change a verdict; per-gate fixture tests; P-REF first; BRIEF 010 may not read `resolutions` until P-REF is real; no dependency, no ML library, no Q change, no build authorised here.
 
 ---
 
-*Addendum, not an edit. Premise the architect's; graph schemas, the five operations, append-only supersession, turn-distance salience, the bounds and the earning clause are the specialist's.*
+*Addendum, not an edit. Premise the architect's; graph schemas, the five operations, the four-part standard, the formulas, integer arithmetic and the earning clause are the specialist's.*
