@@ -5,11 +5,29 @@
 //        presupposition, discourse markers.
 
 // --- Helpers ---
+// KL-1 (BRIEF 011): a contraction is a spelling of the same words, so it is expanded
+// to those words before any consumer sees the tokens. Every check and the published
+// contextModel read the result, so the check and the model cannot disagree about what
+// was written. Third-person clitics only; first and second person are P-REF's question
+// (BRIEF 011 §4). An unknown contraction is left as one token rather than guessed.
+const CONTRACTIONS = {
+  "they're": ["they", "are"],
+  "they've": ["they", "have"],
+  "it's": ["it", "is"],
+  "he's": ["he", "is"],
+  "she's": ["she", "is"],
+  "we're": ["we", "are"],
+  "we've": ["we", "have"],
+  "you're": ["you", "are"],
+  "i'm": ["i", "am"]
+};
+
 function tokenize(text) {
   return text.toLowerCase()
     .replace(/[.,;:!?]/g, "")
     .split(/\s+/)
-    .filter(w => w.length > 0);
+    .filter(w => w.length > 0)
+    .flatMap(w => CONTRACTIONS[w] || [w]);
 }
 
 function extractNouns(words) {
