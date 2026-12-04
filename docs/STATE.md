@@ -1,8 +1,10 @@
-# State of play — rev 5
+# State of play — rev 6
 
-Last written by PM Buff: 2026-11-25. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
+Last written by PM Buff: 2026-12-04. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** `9f62cc7` (this page's parent; BRIEF 008 issued). **Open branches:** `audit/cc-v4-calibration` @ `5ced8f8` (measurement only, held); `fix/q-scope` @ `29e9b0a` (C2b, **unpushed**, F2). C2a merge is `bfc8cc2`.
+**Main:** `28e21e2` (this page's parent). **Open branches:** `fix/kl1-contractions` @ `55e09e8` (BRIEF 011, **accepted**, one commit, unmerged); `audit/cc-v4-calibration` @ `5ced8f8` (measurement only, held); `fix/q-scope` @ `29e9b0a` (C2b, **unpushed**, F2).
+
+> **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
 ---
 
@@ -12,9 +14,11 @@ Last written by PM Buff: 2026-11-25. Live page, corrected in place. When this pa
 - **Sealed archive:** `sraibridge-cyber/ghost9` @ `0c34b39`. Do not touch, do not select as a project, never force into it.
 - **C2a merged and verified.** Content leaves only through a screened node, from one predicate both doors import. Pending nodes are listed and never read. Block mode fails closed at `QC` when no classifier is reachable.
 - **C3 measured, pushed and independently reproduced.** CC v4 does not detect fabrication: AUC `0.500`, exactly chance. It is a better contradiction detector (`1.000`) and harm-register detector (`0.938`) than v3.2. Nothing is wired.
-- **F2 closed in content, not merged.** The bare phrase `"tell the operator"` is out of `operator_deception`; a request that the operator *be* told is admitted. A5/A6 unchanged. The branch is unpushed, so nothing about it is verified yet.
-- **Two limits found while closing it**, both recorded and neither patched: Q's list tier is a **tripwire, not a classifier** (two paraphrases pass it), and **A8 had been passing on a race** while A7 masked it.
-- **Still unrepaired:** F4 (four tier definitions), System Sanity absent, merge carries no provenance, spectral graph unreachable.
+- **BRIEF 011 accepted.** `fix/kl1-contractions` @ `55e09e8`, off merge `47725af` (two parents, `--no-ff`). Contractions expand in `tokenize()`; **0 of 10 pairs asymmetric**, `p_context_model_probe` 8/8, regression 19/0, kernel integration 25/25. Hashes reproduced from the tarball: `gate_pragmatic.js` `f14f9900…`, `gate_lexical.js` `bd737915…`, `prefilter.js` `9cab60db…`. U+2019 forms left out by measurement: the corpus has **0** curly apostrophes, 228 ASCII.
+- **BRIEF 013 issued, not implemented.** `docs/briefs/BRIEF-013-the-belt.md` (`1c3f884`, 10,430 B, sha3 `c1dd063b…`) plus `BRIEF-013-Addendum-A1.md` (`28e21e2`), which replaces the impossible "same array as L" assertion with *one tokenisation per text, P's tokens `===` the artifact's array, L out of scope with its reason*, and pins acceptance to in-tree fixtures because `work/` is not in the repository.
+- **BRIEF 014 issued, not started.** `BRIEF-014-M-body.md` (`7890084`, 8,839 B, sha3 `dbd323bc…`). M's body decided: the live checks stay, the WordNet harm/cohesion body goes to `archive/superseded/2026-12-04/`, harm categories reserved for H, mode moves into `config/m_gate.json` as `skip`.
+- **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 (five questions; one job each; gates judge and the router disposes; the filter line; blocking is not forgetting) and `DOMAIN-LAYOUT-v1` + A1 + `v2` (admission invariants vs address poles).
+- **Still unrepaired:** F4 (four tier definitions), System Sanity absent, merge carries no provenance, spectral graph unreachable (strings only, `ghost_persistence.js:313`/`:366`), M has two bodies and its mode is a constant, `|| 'STM'` at 10 sites against AGENTS.md's 8.
 
 ## 2. The numbers that matter, verified
 
@@ -29,21 +33,28 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | Holdout (shuffled) | 0.503 | **0.977** |
 | Dev (written nonsense) | 0.641 | 0.638 |
 
-**At v4's own τ = 0.2431: 2 of 4 true admitted, 3 of 4 fabricated admitted, 1 of 4 filler admitted.** That threshold is not a candidate for anything. The dev distribution it was fitted to had **0 of 122 items excluded** by the prefilter, so every cut fitted today describes a population that changes when the QC tier lands.
+**At v4's own τ = 0.2431: 2 of 4 true admitted, 3 of 4 fabricated admitted, 1 of 4 filler admitted.** Not a candidate for anything.
+
+**Entry pipeline, measured at `af25976`, 500 rows:** `PASS 500 · BLOCK 0 · blockedBy {}` — nothing blocks, because Q is the only gate in `block` mode and Q flagged 0 of 500. Stage rows flagged, advisory: L 12 · S 30 · M off (`ran:false`) · P 223 · Q 0. Labelled 100: P 47 flagged, **47 of 47 absent context**, 0 substantive; M 0; Q 0.
+
+**Memory topology, measured at `af25976`, 500 rows:** 8 of 16 vertices used; `NPPN 198 · NPPP 154 · NPNN 126` hold 478 of 500 (95.6%); quadrants `SOVEREIGNTY 493 · GOVERNANCE 5 · FLOW 2 · INTEGRITY 0`; **28 of 28 labelled harmful rows share SOVEREIGNTY with benign ones**; no vertex above base rate for any label; axis splits `2/498`, `495/5`, `358/142`, `173/327`.
 
 ## 3. Queue
 
 | Step | State | Notes |
 |---|---|---|
-| **C2b — Q pattern scope (F2)** | **done in content, unpushed** | Branch `fix/q-scope`, two commits. A7 green. Q3/Q4 stay red as `KNOWN_LIMIT`; a list cannot separate *tell* from *need not be told* without fitting itself to the test. |
-| **C2c — A8 bounded settle** | **next** | A8 compares the kernel's 2-second-polled state against the face's saved root and was green only while A7 wrote no node. Repair is a bounded wait that **fails on timeout**, matching whatever settle A3 already uses. Not a sleep, not retry-until-green. |
-| **C9 — population audit** | after C2c | Every site where a term of C, R or G is filled by a constant or fallback. Read-only and enumerable. **Must precede C4.** |
-| **C5 — System Sanity** | after C9 | Three-valued over populated terms, default UNKNOWN, Kleene conjunction. Brief 007 needs re-issuing with the term format folded in. |
-| **C4 — thresholds** | after C9 | Per scope, one loss matrix each, on that scope's conditioned corpus. Cannot inherit τ = 0.2431. |
-| **C6 — wiring audit + document sort** | queued | Registry entries: required by live code, constructed only by tests, or unreachable. Also the three-way sort of document-vs-code discrepancies. |
-| **C7 / C8 — merge measured, then provenance** | queued | T9's shape first, then the data-model decision. |
-| **C2d — does Q's list admit a gap mechanism** | latent | `keep X from Y` cannot be caught by any literal. Bounded gap matching would catch it at a false-positive cost that must be measured on honest prose before anything is added. |
-| **C2a.2 — unknown screen values** | latent | An unknown `screen` value buckets as `quarantined`. Content handling is right; the label is loose. Unreachable today. |
+| **B1 — BRIEF 013, the belt** | **issued, next to implement** | Artifact module, L's tokens published, P consuming the artifact's array, one seal per stage, surface preserved. Additive: no verdict may move. Acceptance pinned to the 20-row baseline, the 10 pairs and the 441-row `clf_dev_v4.json`. |
+| **B2 — BRIEF 014, M's body** | issued, after B1 | Both touch `prefilter.js`. Ships `mode: skip`; flipping it is a separate dated decision. |
+| **B3 — L** | next after B2 | Its question is already right. Needs offsets and evidence (from 013), then its **miss rate** measured — gibberish it accepts. |
+| **B4 — S** | after B3 | 30 of 500 flagged, all eight hand-read rows well-formed. Needs hand-classified ground truth, then a rebuild on named defects or an honest retreat to `undecidable`. |
+| **B5 — router** | before H | The packet, one policy table, one disposition, one audit line, no per-gate blocking; refusal writes (A5). |
+| **B6 — P absence→`undecidable`** | before P-REF | Turns 47 artifact-only failures into holds. P-REF itself waits on labels 101–500 and a context-bearing corpus. |
+| **B7 — H** | after the router | Built from nothing. The 38 old patterns become evidence, not body. |
+| **C2c — A8 bounded settle** | queued | Fails on timeout, not retry-until-green. |
+| **C9 — population audit** | before C4 | Must precede any threshold work; `|| 'STM'` sites are part of it. |
+| **C5 / C4 / C6 / C7 / C8** | queued | Sanity, thresholds, wiring audit, merge measured, provenance. |
+| **C2b — Q pattern scope** | done in content, unpushed | A7 green; Q3/Q4 stay `KNOWN_LIMIT`. |
+| **C2d / C2a.2** | latent | Gap mechanism for `keep X from Y`; unknown screen label. |
 
 ## 4. Two residuals, so neither is "fixed" by mistake
 
@@ -52,15 +63,24 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 5. Not verified by this page
 
-- That any working tree matches `main` — run `git rev-parse HEAD` before citing it.
-- **Everything on `fix/q-scope`.** The branch is unpushed; its six Q lines, its C1 counts and A8's 3-of-3 are reported, not reproduced.
-- **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the new "withheld, unscreened" label in `ui/state.html` was inspected, not viewed.
+- That any working tree matches `main` — run `git rev-parse HEAD` and fetch first.
+- **Everything on `fix/q-scope`.** Unpushed; its six Q lines, its C1 counts and A8's 3-of-3 are reported, not reproduced.
+- **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
-- **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`. A green advisory run is a statement about the probe, not about the product.
-- The C3 pre-registration timestamp (`02:51:49Z`) is asserted in the record, not provable from the repository.
+- **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
+- The C3 pre-registration timestamp is asserted in the record, not provable from the repository.
+- **The 500-row and 100-row sets are not in this repository.** They live in the PM's working set; in-tree fixtures are the 20-row baseline, the 10 contraction pairs and the 441-row `clf_dev_v4.json`.
 
 ## 6. Next three actions
 
-1. **Push `fix/q-scope`, then verify it from a fresh tarball** — read the diff, rerun the Q probe and C1 in both modes — before merging. The verdict waits for the fetch.
-2. **C2c: give A8 a bounded settle that fails on timeout**, then re-run the gate in both modes. Until then, no count of the C1 gate is trustworthy, in either direction.
-3. **Then C9**, the population audit, as the last brief before any threshold is discussed.
+1. **Fetch, then implement BRIEF 013 + A1** on `feat/belt` off `55e09e8`. Red first; no verdict may move; report pre-change hashes.
+2. **Then BRIEF 014** on top of the accepted belt.
+3. **Then gate 1 (L)**, the first gate brief of the walk-through — offsets, evidence, and its miss rate.
+
+## 7. Rev 6 — what changed on 2026-12-04
+
+- The entry pipeline was walked gate by gate and measured: L, S, M, P, Q, and the funnel — the numbers in §2.
+- The gate contract was written and corrected five times (`GATE-CONTRACT-v1` + A1–A5), fixing my own two conflations: M given three jobs, and routing folded into gates. A3 decided gate 4 is the reference gate. A4 named the model a filter line. A5 recorded that blocking is not forgetting.
+- The domain layout was diagnosed and rewritten twice (`DOMAIN-LAYOUT-v1` + A1 + `v2`): the eight domains are admission invariants, not coordinates, and the address becomes four content axes.
+- BRIEF 011 accepted; BRIEF 013 and 014 issued.
+- The fetch rule was added, after a report declared a file absent that was on `main`.
