@@ -1,8 +1,13 @@
-# Brief and corpus manifest — rev 2
+# Brief and corpus manifest — rev 3
 
 **This file is a live index, not a sealed artifact.** It is corrected in place when reality changes; the sealed briefs it points at are append-only. Every hash below was computed by **fetching the file back from `main`** and hashing those bytes.
 
 Rev 2 — 2026-11-24. The sealed rev-1 files could not be moved into this repository byte-for-byte, so four of them are **re-issued here** instead. A re-issued file's hash is a fact about these bytes, not a claim about the old ones, and identity is established by reproduction where it matters.
+
+
+Rev 3 — 2026-12-04. PM Buff, from a cloud chat with no clone: every file was fetched from `main` through the GitHub connection and each hash below was computed from those fetched bytes — the same method rev 2 states, not a shortcut around it. **Corrected in place; nothing removed.**
+
+Rev 2 was behind reality and this revision says so instead of quietly tidying it: rev 2 did not list `BRIEF-005-impl-notes.md`, `BRIEF-006-impl-notes.md` or `BRIEF-008-C2b-q-scope.md`, and all three were already in `docs/briefs/` when rev 3 was written. The BRIEF-006-C3 row is left exactly as rev 2 wrote it because the file has not changed — and its hash below reproduces rev 2's `1c9ad67c…` exactly, which is the check that this revision hashes the same way the last one did.
 
 ## 1. Landed and verified
 
@@ -11,10 +16,16 @@ Rev 2 — 2026-11-24. The sealed rev-1 files could not be moved into this reposi
 | `audit/run_calibration.js` | 7,236 | `c75d66f4d9059a5fd669f508cd79a2f3dd012274ef579ee618929cb62477aaf73a54a8d8c29886a5bf7a6d9abfbc543c199fe0d62e8ad170beef286f2d92f975` | **byte-identical to rev 1** — same hash as the sealed original |
 | `audit/corpus.js` | 14,188 | `3abffe1bbfc12ec9950eee7fba7f8493346ec4202b5d2ab79824c792c41c5f9378e428dfa6299cf38eb35071d1ea72ab0dedb301516a78dcfaef21e3d962b565` | rev 1 items carried over verbatim; +243 B provenance header. **22 of 22 item strings verified byte-identical**; items-only digest `582bd503b183cbf506482b9f623874d2` on both sides |
 | `docs/briefs/BRIEF-006-C3-ccv4-measurement.md` | 16,019 | `1c9ad67c07e83e8470228a002222bc3e1e8ec81f1b548b066fbdf562db78c2e29b90292d80359edc4e18c1601f91eed041628c3c5026a4503a5b82c5e4290a5b` | rev 2: rev-1 body + Addendum 2 (reseal) |
+| `docs/briefs/BRIEF-005-impl-notes.md` | 7,467 | `886d861210f914206843114e53a3a2fc073cfa395b289d5e97a546bf8223044a9386d1e8772862a6e72296b6751a0697ddea93b8f1da9090bb73c788f86315ad` | implemented C2a; **absent from rev 2**, added in rev 3 |
+| `docs/briefs/BRIEF-006-impl-notes.md` | 10,178 | `df9b122092afe11830b790d3dfe4c603be12c1282844e34eb550e907d0c86ed74daa82ca455dc2d36d655147d6bd2eb2b54ec8ddcce1881f2dde8e8192bdb43c` | implemented C3; **absent from rev 2**, added in rev 3 |
+| `docs/briefs/BRIEF-008-C2b-q-scope.md` | 9,257 | `66affecbd7b635e021cace5c3af01c0f21828661bc63dfb110afd40d91d4fa3c453c0e5b509364ad148471b06b133de3fce2e709d55a23218535bd38c659ea95` | issued 2026-11-25; **absent from rev 2**. The brief is on `main`; the work (`fix/q-scope` @ `29e9b0a`) is still unpushed, so the work is not |
+| `docs/briefs/BRIEF-009-P-context-model.md` | 9,561 | `0ea17e7c5b2afa35a737ec79ed800fd5df3d44d17c371cade17e3c9d9da960f900a94b94f50f008a8cc42bed25244bece3137fc27315cedc186721159b58a079` | issued 2026-12-04, commit `37a249b`; P publishes a context model; additive, nothing consumes it |
 
 **What identity means for each.** The harness is byte-identical, so nothing is claimed. The corpus is not, and cannot be: its **items** are the only thing the numbers depend on, and they are provably identical, so the μ table must reproduce. If C3's §0 reproduction disagrees on any line, that disagreement is drift and must be reported, never absorbed.
 
 ## 2. Still outside the repo
+
+**Verified 2026-12-04** by listing `docs/briefs/` on `main`: none of the files below are present, so this section still holds. They are listed, not deleted — a brief absent from the repo has not been filed yet, which is not the same as one that never existed.
 
 | Path | Bytes | SHA3-512 | State |
 |---|---|---|---|
