@@ -1,6 +1,6 @@
 # P sub-gate scope — Addendum A1: stores per gate, each aspect canonically simplest
 
-**Amends:** `P-SUBGATE-SCOPE-v1` (5,819 B, `7ec51408…b01a6b5a8`). Append-only: the scope's bytes are unchanged; this names what it got wrong.
+**Amends:** `P-SUBGATE-SCOPE-v1` (5,819 B, `7ec51408…9fad7ea978`). Append-only: the scope's bytes are unchanged; this names what it got wrong.
 **Issued by:** Buff (PM) · 2026-12-04 · at the architect's direction: *each gets a store*, and *revert each aspect to its simplest form*.
 
 ## A1.1 — §1 is superseded: not one registry, one store per gate
@@ -13,7 +13,7 @@ v1 proposed a single registry every sub-gate reads. That recreates the blanket o
 | **P-EXI** | existence store | introduced entity ids + a declared standing set (sun, moon…) | infer existence from having a record |
 | **P-PRED** | assertion store | (entity id, property, polarity, turn) | compare across entity ids |
 | **P-ORD** | event store | (verb lemma, tense bucket, turn) | order events that share no marker |
-| **P-DIS** | segment store | (marker, ∀kind claim/contrast/sequence, turn) | require context merely because it is not first |
+| **P-DIS** | segment store | (marker, kind claim/contrast/sequence, turn) | require context merely because it is not first |
 | **P-Primary** | routing store | the decision table: which sub-gate spoke → pass / hold / fail | make a judgment no sub-gate made |
 
 **One writer per store.** A gate writes its own and reads only its own. Nothing is shared, so nothing can be re-derived by accident, and there is no second copy to drift. `contextModel` (BRIEF 009) becomes the published slice of the **reference store**, not an appendix to a blob.
@@ -61,5 +61,7 @@ That is how the split gets decided: **per-gate fixtures, each with a positive an
 - **Unchanged:** no dependency, no ML, no Q change, no build authorised by this file.
 
 ---
+
+**Correction, same day.** The first version of this addendum (commit `84f114c`) printed the scope's digest as `7ec51408…b01a6b5a8`. That fragment is a genuine substring of the real digest, lifted from the middle instead of the end — which is why it looked plausible and was still wrong. The digest is `7ec51408…9fad7ea978`, 5,819 bytes, and `P-SUBGATE-SCOPE-v1` re-hashed to it before this line was written. No other content changed. Recorded rather than quietly overwritten, because a mistyped hash that appears to check out is the failure this project exists to catch.
 
 *Addendum, not an edit. The premise is the architect's; the store shapes, one-writer rule, canonical forms, loss declarations and fixture rule are the specialist's.*
