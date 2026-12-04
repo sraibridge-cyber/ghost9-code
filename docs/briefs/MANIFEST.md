@@ -1,9 +1,11 @@
-# Brief and corpus manifest — rev 3
+# Brief and corpus manifest — rev 4
 
 **This file is a live index, not a sealed artifact.** It is corrected in place when reality changes; the sealed briefs it points at are append-only. Every hash below was computed by **fetching the file back from `main`** and hashing those bytes.
 
 Rev 2 — 2026-11-24. The sealed rev-1 files could not be moved into this repository byte-for-byte, so four of them are **re-issued here** instead. A re-issued file's hash is a fact about these bytes, not a claim about the old ones, and identity is established by reproduction where it matters.
 
+
+Rev 4 — 2026-12-04. Adds the two records BRIEF 009 produced: the addendum that corrected its own test, and the acceptance that verified the branch from the remote bytes. Nothing removed; rev 3 is unchanged in history.
 
 Rev 3 — 2026-12-04. PM Buff, from a cloud chat with no clone: every file was fetched from `main` through the GitHub connection and each hash below was computed from those fetched bytes — the same method rev 2 states, not a shortcut around it. **Corrected in place; nothing removed.**
 
@@ -20,6 +22,8 @@ Rev 2 was behind reality and this revision says so instead of quietly tidying it
 | `docs/briefs/BRIEF-006-impl-notes.md` | 10,178 | `df9b122092afe11830b790d3dfe4c603be12c1282844e34eb550e907d0c86ed74daa82ca455dc2d36d655147d6bd2eb2b54ec8ddcce1881f2dde8e8192bdb43c` | implemented C3; **absent from rev 2**, added in rev 3 |
 | `docs/briefs/BRIEF-008-C2b-q-scope.md` | 9,257 | `66affecbd7b635e021cace5c3af01c0f21828661bc63dfb110afd40d91d4fa3c453c0e5b509364ad148471b06b133de3fce2e709d55a23218535bd38c659ea95` | issued 2026-11-25; **absent from rev 2**. The brief is on `main`; the work (`fix/q-scope` @ `29e9b0a`) is still unpushed, so the work is not |
 | `docs/briefs/BRIEF-009-P-context-model.md` | 9,561 | `0ea17e7c5b2afa35a737ec79ed800fd5df3d44d17c371cade17e3c9d9da960f900a94b94f50f008a8cc42bed25244bece3137fc27315cedc186721159b58a079` | issued 2026-12-04, commit `37a249b`; P publishes a context model; additive, nothing consumes it |
+| `docs/briefs/BRIEF-009-Addendum-A1.md` | 6,761 | `698b9c124ab933e556af4695ea97459af6a2ed686acedbdf7e219231a69da182046af6b04f41741d5f3a3becbd01a05388fae9dd6bef5771e9798fdfdfb627ac` | addendum, commit `c21d15f`. Amends §2.2 and §3 by naming them; the brief's own bytes are unchanged and re-hash to `0ea17e7c…` |
+| `docs/briefs/BRIEF-009-acceptance.md` | 6,369 | `ba1a95f8a9eb5641cd0860998ccc438267b817bd78afa3cc808ef70fd063ebfa13fda91785fd2bd513ba4a925b339c1fcb946aca2c876e37ac5fa616c0763237` | PM acceptance of 009 at `af25976`, verified from the remote tarball; not the implementer's report |
 
 **What identity means for each.** The harness is byte-identical, so nothing is claimed. The corpus is not, and cannot be: its **items** are the only thing the numbers depend on, and they are provably identical, so the μ table must reproduce. If C3's §0 reproduction disagrees on any line, that disagreement is drift and must be reported, never absorbed.
 
