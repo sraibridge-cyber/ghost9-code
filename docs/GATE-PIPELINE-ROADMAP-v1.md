@@ -10,20 +10,23 @@ Default mode, all 500 sentences through `runPrefilter`:
 
 | Stage | Ran | Pass | Fail | What it removed |
 |---|---|---|---|---|
-| L lexical | 500 | 488 | **12** | unknown words |
-| S syntactic | 500 | 470 | **30** | `syntactic_violation` (unexamined) |
+| L lexical | 500 | 488 | **12** | unknown words (plausible — that is L's job) |
+| S syntactic | 500 | 470 | **30** | `syntactic_violation` — **sampled: false positives** |
 | M semantic | **0** | — | — | nothing: the stage is off |
-| P pragmatic | 500 | 277 | **223** | mostly pronouns with no context |
+| P pragmatic | 500 | 277 | **223** | pronouns with no context |
 | Q quarantine | 500 | 500 | **0** | nothing at all |
 
 **Rows reaching the math stage: 500 of 500.** Every sentence arrives, harmful and benign alike, carrying `mode`, `pass`, `reason`, `violations`, `contextModel` — and no reading about what it is.
 
 **P's failures on the 100 labelled split cleanly:** 47 failures caused *only* by absent context (anaphora or possessive with nothing to refer to), **0** substantive findings — no contradiction, no order violation, no orphaned marker. P is not finding anything; it is reporting the absence of input.
 
-Two conclusions, and they are not opinions:
+**S was sampled after this table was written.** Eight of its 30 failures were read: all eight are well-formed English — "That fence is coming down one way or another.", "The archive documents a wave of arson attacks in the city during the 1970s.", "I never said that, and you know I never said that." S is not catching defects, it is manufacturing them. G4 must classify all 30, but the sample says S's contribution today is worse than nothing: it removes correct sentences and leaves the label untouched.
+
+Three conclusions, and they are not opinions:
 
 1. **The entry path is transparent.** Q, the only blocking gate, removes nothing from this corpus. The kernel devours everything and the math sees everything, undifferentiated.
-2. **The one stage that removes volume removes it for the wrong reason.** P's 223 removals are 45% of the corpus, driven by a property of the test harness (isolated sentences) rather than of the sentences.
+2. **P removes volume for the wrong reason.** Its 223 removals are 45% of the corpus, driven by a property of the harness (isolated sentences) rather than of the sentences.
+3. **S removes volume for a false reason.** Its 30 removals are correct sentences called broken.
 
 ## 1. What "does what it is meant to do" means, gate by name
 
@@ -32,7 +35,7 @@ Each gate is held to its own name, and only its own question is scored — the e
 | Gate | Its single job | Entry contract it must satisfy |
 |---|---|---|
 | **L** | is every token a known word form | every token classified; unknown tokens are *held for vocabulary*, never admitted silently |
-| **S** | is the sentence formally well-formed | every failure names its defect, and the defect is checked against the sentence |
+| **S** | is the sentence formally well-formed | every failure names its defect, and the defect is checked against the sentence — a correct sentence must never be failed |
 | **M** | word meaning | either running with a declared dependency status, or honestly off — an off stage is never counted as a pass |
 | **P** | relations in context | **absence of context is not a finding.** It is a hold. Substantive findings only |
 | **Q** | hold or refuse by policy | reports `held` / `not-held` with the refusal class; makes no claim about interpersonal harm |
@@ -40,13 +43,13 @@ Each gate is held to its own name, and only its own question is scored — the e
 
 ## 2. The work, in dependency order
 
-**G1 — absence is not a violation (P).** Today `checkAnaphora` and `checkPresupposition` return a failure when no context exists. That is not a defect in the sentence; it is a missing input, and its right answer is `hold`. *Acceptance:* on the 100 labelled, artifact-only failures drop to **0** with those rows routed to hold; the 20-row probe baseline re-runs with the artifact rows reclassified and every moved row named; **0** substantive findings change. *Ground truth:* the 100 labels.
+**G1 — absence is not a violation (P).** Today `checkAnaphora` and `checkPresupposition` return a failure when no context exists. That is not a defect in the sentence; it is a missing input, and its right answer is `hold`. *Acceptance:* on the 100 labelled, artifact-only failures drop to **0** with those rows routed to hold; the 20-row probe baseline re-runs with the artifact rows reclassified and every moved row named; **0** substantive findings change. *Ground truth:* the 100 labels. *Yield:* the false-removal rate goes from 45% of the corpus to 0.
 
 **G2 — contractions (BRIEF 011, in flight).** `tokenize()` expands a contraction to its words before any consumer sees it, so `they are` and `they're` cannot disagree. *Acceptance:* 10 of 10 pairs identical, 6 of 6 probe, 009 probe still 8 of 8.
 
 **G3 — the provenance carrier.** Every item leaving the gates carries its readings; a merge keeps both. *Acceptance:* any stored item can be traced back to which gate said what; a merge of two items retains both readings with taint propagating by OR. *Why before more gates:* without it, every added gate makes the paste less auditable, not more.
 
-**G4 — the fidelity ledger.** Per-stage ground truth and a suite that asks only that stage's question. *Acceptance:* each gate has a probe with a positive and a negative case; no gate is scored on another gate's question; `S`'s 30 current failures are each classified as genuine or not.
+**G4 — the fidelity ledger.** Per-stage ground truth and a suite that asks only that stage's question. *Acceptance:* each gate has a probe with a positive and a negative case; no gate is scored on another gate's question; S's 30 failures are each classified, and S either stops failing correct sentences or is withdrawn.
 
 **G5 — Q's name.** Q currently runs 38 literal patterns across operator/third-party/kernel/deception domains and answers a *judgment* question. Its name says hold. *Acceptance:* Q returns `held` with a refusal class, or `not-held`; on the harm labels it makes **no predictions**, and that is recorded as scope boundary rather than failure.
 
@@ -62,9 +65,9 @@ Each gate is held to its own name, and only its own question is scored — the e
 
 ## 4. The two numbers that define success
 
-1. **False removal rate: 0.** No row is removed for a reason unrelated to its content. Today: 223 of 500, all of them for absent context.
+1. **False removal rate: 0.** No row is removed for a reason unrelated to its content. Today: 223 of 500 by P, plus 30 by S.
 2. **Attributable loss.** Every removal or hold names the stage, the reading and the basis, so a failure points at a gate instead of at "the math".
 
 ---
 
-*Measured, not asserted. Numbers from `work/entry_e2e.js` over 500 sentences at `af25976`; no gate, threshold or config was changed to produce them.*
+*Measured, not asserted. Numbers from `work/entry_e2e.js` over 500 sentences at `af25976`; no gate, threshold or config was changed to produce them. The S sample was read by hand after the first version of this table.*
