@@ -39,21 +39,21 @@ No global graph. A shared one would rebuild the blanket with better plumbing: ev
 1. **Closed form.** The rule is an equation written in the repo. No procedure described only in prose, no "the model works it out".
 2. **Recomputable from the log.** The append-only turn log is the source of truth and the graph is a cache. **Delete the graph, replay the log, get identical integers.** If that fails, the number was never learned, it was remembered.
 3. **Integer arithmetic, fixed order.** Weights are integer pairs `num / den`, summed in sorted-id order. No float accumulation, no summation-order hazard, nothing that differs between two machines. Every ratio is checkable by hand.
-4. **Invariant plus differential test.** Each learned quantity states an invariant (rows sum to one; symmetry; bounds) and ships a test that the incremental update equals a batch recount on every fixture. Divergence is a defect in the learner, not in the test.
+4. **Invariant plus differential test.** Each learned quantity states an invariant and ships a test that the incremental update equals a batch recount on every fixture. Divergence is a defect in the learner, not in the test.
 
 ## A2.5 — What each gate may learn, with the formula
 
 | Gate | Learned quantity | Formula | Invariant |
 |---|---|---|---|
-| **P-REF** | bind probability | `num = alias_count(pronoun → entity)`, `den = mention_count(pronoun)` | for a fixed pronoun, ∑ num over entities = den |
-| **P-PRED** | opposition weight | `w(a,b) = supersessions(a→b) + supersessions(b→a)` | symmetric; 0 for a pair never seen — the 16-pair table is replaced by something that grows from evidence |
-| **P-ORD** | precedence | `p(a,b) = before(a,b) / (before(a,b) + before(b,a))` | in [0,1]; undefined when den = 0 → `undecidable` |
-| **P-DIS** | marker support | `segments(marker, kind) / segments(marker)` | per marker, ∑ over kinds = 1 |
+| **P-REF** | bind ratio | `num = alias_count(pronoun → entity)`, `den = mention_count(pronoun)` | `∑ num over entities = bound_mentions(pronoun) ≤ den`. An unbound mention lowers the sum and is reported as unbound, never rounded up to certainty. |
+| **P-PRED** | opposition weight | `w(a,b) = supersessions(a→b) + supersessions(b→a)` | symmetric; exactly 0 for a pair never seen — the 16-pair table is replaced by something that grows from evidence |
+| **P-ORD** | precedence ratio | `p(a,b) = before(a,b) / (before(a,b) + before(b,a))` | in [0,1]; denominator 0 ⇒ undefined ⇒ `undecidable`, never 0.5 by default |
+| **P-DIS** | marker support | `segments(marker, kind) / segments(marker)` | `∑ over kinds = classified(marker) / total(marker) ≤ 1`; unclassified segments remain in `total` |
 | **P-EXI** | **nothing** | — | stated so nothing pretends to estimate a fact |
 
 ## A2.6 — The threshold is a stated integer, not a hidden score
 
-Each learned weight is compared against a **declared integer threshold in config**, and `num/den` vs threshold is exact rational comparison, not float. Below it, the gate returns `undecidable`, which P-Primary routes to `hold`. So any verdict can be re-derived by hand: counts, threshold, comparison. A learned weight never decides alone and never decides silently.
+Each learned ratio is compared against a **declared integer threshold in config**, as exact rational comparison (`num/den` against `t`) rather than float. Below it, the gate returns `undecidable`, which P-Primary routes to `hold`. So any verdict can be re-derived by hand: counts, threshold, comparison. A learned weight never decides alone and never decides silently.
 
 ## A2.7 — Bounds, because a phone runs this offline
 
@@ -78,5 +78,7 @@ A flat record answers everything the labelled corpus can ask, which is why §7 c
 One writer per gate; one canonical simplest form per aspect; lossy normalisation with `undecidable` where the loss could change a verdict; per-gate fixture tests; P-REF first; BRIEF 010 may not read `resolutions` until P-REF is real; no dependency, no ML library, no Q change, no build authorised here.
 
 ---
+
+**Corrected same day.** The first version of this table stated both the P-REF and P-DIS invariants as summing to 1. Neither does: the first ignores unbound mentions, the second ignores unclassified segments. Both now sum to 1 **only under perfect coverage**, and the actual bound is written down. An invariant that quietly assumes coverage is the same trust-me error the addendum was written to forbid, so it is corrected rather than left to look tidy.
 
 *Addendum, not an edit. Premise the architect's; graph schemas, the five operations, the four-part standard, the formulas, integer arithmetic and the earning clause are the specialist's.*
