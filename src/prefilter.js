@@ -65,7 +65,7 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
 
   run('P', () => {
     const r = gatePragmatic(text, context);
-    return { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations };
+    return { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations, contextModel: r.contextModel };
   });
 
   run('Q', () => {
