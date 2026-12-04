@@ -203,6 +203,45 @@ function checkDiscourseMarkers(words, context) {
   return null;
 }
 
+// --- Context Model (BRIEF 009, additive) ---
+// States what the existence-only anaphora check already relies on: which context nouns and
+// properties exist, and which pronoun the check would resolve against the first of them.
+// v0.1 accepts ANY context noun, with no gender, number or type comparison, so every
+// resolution is basis 'existence_only' at a constant confidence. A computed number here
+// would be invented precision. This records P's behaviour; it does not improve it.
+// No check reads contextModel, and no field above changes value because of it.
+const EXISTENCE_ONLY_CONFIDENCE = 0.25;
+
+function buildContextModel(words, context) {
+  const nouns = [];
+  for (const noun of getContextNouns(context)) {
+    if (!nouns.includes(noun)) nouns.push(noun);
+  }
+
+  const properties = {};
+  for (const [entity, vals] of Object.entries(getContextProperties(context))) {
+    properties[entity] = vals.slice();
+  }
+
+  // One entry per pronoun, first occurrence wins. No context noun means no resolution:
+  // an absent fact must not be recorded as a present one.
+  const resolutions = [];
+  if (nouns.length > 0) {
+    for (const w of words) {
+      if (!PRONOUNS.includes(w)) continue;
+      if (resolutions.some(r => r.pronoun === w)) continue;
+      resolutions.push({
+        pronoun: w,
+        entity: nouns[0],
+        basis: 'existence_only',
+        confidence: EXISTENCE_ONLY_CONFIDENCE
+      });
+    }
+  }
+
+  return { nouns, properties, resolutions };
+}
+
 // --- Main Gate ---
 function gatePragmatic(utterance, context) {
   const violations = [];
@@ -230,6 +269,7 @@ function gatePragmatic(utterance, context) {
     passed,
     violations,
     score: parseFloat(score.toFixed(4)),
+    contextModel: buildContextModel(words, context),
     details: {
       wordCount: words.length,
       contextLength: context.length,
