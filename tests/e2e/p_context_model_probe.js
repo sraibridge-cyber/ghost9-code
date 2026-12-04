@@ -104,13 +104,15 @@ check('A1 model exists (nouns, properties, resolutions are own properties)', () 
 });
 
 // --- A2: resolutions are recorded, not just checked --------------------
-check('A2 resolutions recorded for "they" and "them", with fields', () => {
+// Addendum A1.1 (2026-12-04) names it and them, not they: `they're` is one
+// token under tokenize() and is not in PRONOUNS, so no `they` is examined.
+check('A2 resolutions recorded for "it" and "them", with fields', () => {
   const m = gatePragmatic(BRIEF_TEXT, BRIEF_CTX).contextModel;
   assert(m && Array.isArray(m.resolutions), 'no contextModel.resolutions');
   const seen = m.resolutions.map(r => r && r.pronoun);
   const diag = 'pronouns=' + JSON.stringify(seen) +
     ' tokens=' + JSON.stringify(tokenize(BRIEF_TEXT));
-  for (const p of ['they', 'them']) {
+  for (const p of ['it', 'them']) {
     const r = m.resolutions.find(x => x && x.pronoun === p);
     assert(r, 'no resolution entry for "' + p + '" (' + diag + ')');
     for (const k of ['pronoun', 'entity', 'basis', 'confidence']) {
