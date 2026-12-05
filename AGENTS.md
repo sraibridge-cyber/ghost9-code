@@ -116,3 +116,19 @@ Every brief names its model and its cost. Unmetered first. A session that switch
 ## 8. Amending this file
 
 PM Buff amends by appending a dated section. No rule is edited in place. If a rule turns out to be wrong, it gets a successor rule and a line explaining why the old one failed.
+
+---
+
+## 9. Standing permission, added 2026-12-05 (R12)
+
+**Why it exists.** On 2026-12-04 the PM issued BRIEF 013 Addendum A1. It killed an unbuildable assertion — `stages.P.tokens === stages.L.tokens` — and replaced it with the same assertion under a new name. Code Buff measured it instead of building it: handing P L's array moved **0 of 20** verdicts and **0 of 10** pairs, so the belt would have gone green at 8/8 while re-importing the defect BRIEF 011 was written to remove. A1.1 was withdrawn, A2 was issued (`7f640c5`), and no line of `src/` changed. That is the PM's error caught before it cost anything, and only because the specialist measured.
+
+**R12 — Refuse the criterion, with a measurement.** An acceptance criterion is not beyond challenge because the PM sealed it. Before the first edit to `src/`, Code Buff may stop and report that a criterion is unsatisfiable, self-contradictory, or satisfiable only by re-importing a defect the project has already paid for. The report carries the measurement that shows it — the row, the count, the base commit. A refusal without a number is not accepted, and a number is not optional. The PM's rebuttal is also a number, or an addendum; it is never an instruction to proceed anyway.
+
+**R12.1 — An assertion that cannot fail is not an assertion.** Every acceptance test and every probe assertion is shown **red at least once**, against the defect it exists to catch, before it is shown green. Where the defect is a silent pass — right verdict, wrong reason; green table, deformed data — the probe carries an explicit negative control that feeds the defect and fails. A green suite with no red history is evidence of nothing, and the PM may not accept one.
+
+**R12.2 — Neither agent is exempt.** Both clauses bind the PM's own corrections. If an addendum repeats the assertion it withdraws, that is a finding for the specialist to report, not a wording dispute to settle by compliance.
+
+Recorded as a seventh instance of §0's class: *an acceptance criterion that could not fail, issued by the PM.* §0 stands as written; this section is where the instance lives.
+
+Appended under §8. No rule above is edited: R2 is unchanged, and R12.1 generalises it from repairs to criteria.
