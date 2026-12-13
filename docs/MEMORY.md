@@ -62,7 +62,7 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 
 ## 6. The queue, in order
 
-D1 (BRIEF 014 + A1: M on) → D2 (016: entry provenance) → D3 (017: the door) → L1 (018: the layer table, phase 1) → D4–D7 → then the 400 labels.
+D1 (BRIEF 014 + A1: M on) → D2 (016: entry provenance) → D3 (017: the door) → L1 (018: the layer table, phase 1) → D4–D7 → then the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
 Queued, not issued: make a missing dependency an UNKNOWN instead of a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7).
 
 ## 7. The traps — things that look true and are not
