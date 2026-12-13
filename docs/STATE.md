@@ -1,8 +1,8 @@
-# State of play — rev 13
+# State of play — rev 14
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `2808683`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `616d6dc`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -34,9 +34,11 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **BRIEF 014 amended: M is on.** The owner ruled on 2026-12-13 that `auth` and `M` are both on, and that a component left off means the session that built it could not finish it and did not say so. `BRIEF-014-Addendum-A1.md` (5,858 B, sha3-512 `4f91525e…`) withdraws 014 §1's `skip` decision: `config/m_gate.json` ships `mode: run`, `enforcement: block`. **014 is the first brief allowed to move the verdict digest**, and every moved row must be printed and hand-judged. A false block is a defect in M's rule, fixed with a fixture — never by lowering the mode. Fifteen ordinary metaphors (`the company absorbed the loss`) are the deciding group.
 - **BRIEF 017 issued — the door.** `BRIEF-017-the-door.md` (9,633 B, sha3-512 `d77c5cab…`). Both doors require a bearer token, `OPTIONS` and a new `GET /health` excepted. The defect that kept auth off is named and is one line: `auth.js:12` builds the token secret with `crypto.randomBytes` in every process, so a face token cannot verify at the kernel. One secret on disk (`data/.ghost/token_secret`, `0600`) fixes it. The kernel binds `127.0.0.1` unless `GHOST_KERNEL_BIND` says otherwise, and `:249`'s false log line is corrected. Eight probe assertions, three controls; A8 is the cost — every suite and script carries a token, with no test exemption.
 - **The addenda, all on `main` at `2808683`.** `BRIEF-016-Addendum-A1.md` (2,338 B, `3f86be98…`) flips 016's M fixture to `ran:true` and its baseline to the digest 014 leaves. `DEBT-DISPOSITION-Addendum-A1.md` (3,633 B, `224466c5…`) records the ruling against rows 2 and 9; it was corrected once, from `35c538b0…` to `d77c5cab…`, because the PM's local copy of 017 still said `auth.js:11`. The bytes on `main` are the record.
+- **The layer table — the owner's instruction, 2026-12-13.** *"a multi layer tau ... must be configured per layer and CC + SS formulas both show how to fractal configure."* `docs/architecture/LAYER-TAU-v1.md` (11,874 B, sha3-512 `84d43a9b…`). A threshold belongs to a layer. The CC operator is unchanged at every level; what the table supplies per layer is the term vector, the weights and the τ, on a named scale. SS is fractal by substitution, not by new algebra: `SS₁ = SS₀ ∧ R₁ ∧ G₁`, so the parent's C is the child's SS. Measured inventory: **10 distinct stored values** (12 uses), **3 literals in `src/`**, **1 derived** (`TAU * 0.95`), **2 copies in `ui/`**, and **1 fabricated default** (`mu = 0.943` at `merkle_bonsai.js:35,119` — an R9 default, new finding).
+- **BRIEF 018 issued — the layer table, phase 1.** (10,438 B, sha3-512 `801a1a02…`). Phase 1 changes no behaviour: it writes the table that describes what is, with a resolver that has no default and no cross-scale comparator, plus a scan that is red today by design. `src/` gains one module, 36 → 37, and the census must declare it.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
-- **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`.
+- **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, and no layer table (10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`).
 
 ## 2. The numbers that matter, verified
 
@@ -69,6 +71,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | **M1 — BRIEF 015, the system audit** | **accepted `6ba2678`** | 36 modules, 37 rows, 17 WIRED, 20 ORPHAN; all seven clauses pass; both controls rejected; `src/` byte-identical to `d289ec5`; digest `a4452705…` unchanged. Read, not re-run, by the PM. |
 | **D2 — BRIEF 016, entry provenance** | **issued `2b3367e`, after D1** | 12,878 B, sha3-512 `cb9137d6…`; Addendum A1 `3f86be98…`. One `provenance` shape on all three paths; `ran === (hash !== null)`; the literal `prefilter: 'pass'` deleted. A9: verdicts must not move — against the digest 014 leaves.
 | **D3 — BRIEF 017, the door** | **issued `2808683`, after D2** | 9,633 B, sha3-512 `d77c5cab…`. Auth on both doors, one secret on disk, loopback by default, no test exemption. |
+| **L1 — BRIEF 018, the layer table, phase 1** | **issued `616d6dc`, after D3** | 10,438 B, sha3-512 `801a1a02…`. One threshold per layer, configured once; resolver with no default and no cross-scale compare; scan red today. Phase 1 changes no behaviour. |
 | **D4–D7 — advisory suppression, the retire, SS, the census re-run** | queued in `DEBT_DISPOSITION` §7 | One job per session. The 400 labels start after D7. |
 | **M2 — merge `fix/q-scope`** | after M1 | 2 commits, C2b; touches `gate_quarantine.js` and adds a probe and a doc. Conflict-free against `main` today. Verdicts will move here; they must move for this reason alone, and the audit is re-run after it. |
 | **M3 — merge `audit/cc-v4-calibration`** | after M2 | One commit: an audit script and a validation document, no `src/`. Decide once whether tooling lives on `main` or in `archive/`. |
@@ -95,6 +98,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The C2b probe on `fix/q-scope`.** Reported green by the specialist; not re-run by the PM, and not yet on `main`.
 - **The census is a position, not a judgement.** 17 WIRED means a path constructs the module and its output reaches a decision. It does not mean the decision is good. No component was scored on another's question (R10).
 - **Nothing in `src/` has changed since `d289ec5`.** Every finding above is a row, left alone. D1 is the first brief that touches the admission path.
+- **The layer table is a design and a brief, not a table.** `config/layers.json` and `src/layers.js` do not exist until BRIEF 018 runs. The ten values are still where they always were.
 - **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
 - **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
@@ -106,7 +110,8 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 1. **D1 — run BRIEF 014 with its Addendum A1** (`7890084` + `2642199`): one body for M, the mode from config as `run`, `enforcement: block`, the WordNet body archived, 100 fixtures in all, red first. Every row M flags is printed and hand-judged; a false block is fixed in the rule.
 2. **D2 — BRIEF 016** (`cb9137d6…` + `3f86be98…`) on the tree 014 leaves: the entry path publishes what it read, and A9 proves the session was additive.
-3. **D3 — BRIEF 017** (`d77c5cab…`) when 016 is accepted: the doors close, and every suite carries a token. Then D4–D7, then the 400 labels.
+3. **D3 — BRIEF 017** (`d77c5cab…`) when 016 is accepted: the doors close, and every suite carries a token.
+4. **L1 — BRIEF 018** (`801a1a02…`) after D3: the layer table describes the ten stored values, adds no behaviour, and makes the per-layer τ a record instead of a habit. Then D4–D7, then the 400 labels.
 
 ## 7. Rev 7 — what changed on 2026-12-05
 
@@ -167,3 +172,11 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The disposition addendum records the ruling** against rows 2 and 9 and corrects BRIEF 017's hash once, from `35c538b0…` to `d77c5cab…`. The PM's local copy said `auth.js:11`; the bytes on `main` say `12`, and the bytes on `main` are the record. The correction is named here rather than made silently.
 - **What did not change:** the route count (7 WIRE, 3 RETIRE, 10 DECLARED), the order (D1, D2, D3, D4, D5, D6, D7), the 400 labels after D7, and every number in §2.
 - **What is now owed and not done:** both briefs are issued and neither has run. Until they run, M is still off in code, the door is still open, and this page says so.
+
+## 14. Rev 14 — what changed on 2026-12-13
+
+- **The owner set the layer rule:** a threshold belongs to a layer, and both CC and SS have to show the same shape at every level. `LAYER-TAU-v1.md` is the answer: the CC operator does not change, only which terms and which τ; SS is chained by substitution, `SS₁ = SS₀ ∧ R₁ ∧ G₁`, so the parent's C is the child's SS.
+- **The cost is stated in the design, not discovered later:** a layer that is declared and not evaluated makes every layer above it UNKNOWN. The memory layers therefore cannot be switched on silently, and the top of the chain will read UNKNOWN until they are built. That is the formula telling the truth.
+- **The measurement that made the design honest:** there is no single θ. Ten stored values, three literals in `src/`, one derived value, two copies in the browser, and one fabricated default. The first draft of this document said "eleven"; the count was wrong, and the table is what caught it.
+- **BRIEF 018 opens with a table that changes nothing.** It is a description or it is nothing. Its acceptance is that no verdict moves and no consumer changes; the module count moves 36 → 37 and must be declared in the census.
+- **The open decision did not move:** which number each layer uses is still the owner's. The table holds his answer; it does not choose one.
