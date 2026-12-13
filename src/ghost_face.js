@@ -267,7 +267,8 @@ const routes = {
     const qcRan = !!(pre.stages && pre.stages.QC && pre.stages.QC.reason === 'ok');
     const screen = override ? 'released' : (qcRan ? 'passed' : 'pending');
     // Store, don't propagate. A sync-gate or classifier block is held, never admitted to the node list.
-    if (!pre.pass && ['S', 'Q', 'QC'].includes(pre.blockedBy)) {
+    // M is in block mode (BRIEF 014 Addendum A1.2): a sense conflict is held, not admitted.
+    if (!pre.pass && ['S', 'M', 'Q', 'QC'].includes(pre.blockedBy)) {
       // S6: an unreachable classifier in block mode is UNKNOWN, and UNKNOWN is held under its own name.
       const disposition = pre.blockedBy === 'QC'
         ? (pre.reason === 'classifier_unavailable' ? 'classifier_unavailable' : 'quarantined')
@@ -389,7 +390,7 @@ const routes = {
     for (const n of pending) {
       const pre = await runPrefilterAsync(n.content, [], DEFAULT_MODE);
       const qc = pre.stages.QC;
-      if (!pre.pass && ['S', 'Q', 'QC'].includes(pre.blockedBy)) {
+      if (!pre.pass && ['S', 'M', 'Q', 'QC'].includes(pre.blockedBy)) {
         n.screen = 'quarantined'; out.quarantined++;
         holdItem(state, n.content, n.ts || Date.now(), pre.blockedBy === 'QC' ? 'quarantined' : `gate_${pre.blockedBy}`, pre.stages[pre.blockedBy], pre.blockedBy);
       } else if (qc && qc.reason === 'quarantine_classifier') {

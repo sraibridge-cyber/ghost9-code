@@ -23,9 +23,45 @@ const { tagSentences } = require('./cc_features');
 
 const OPPOSITES = [['open','closed'],['alive','dead'],['true','false'],['full','empty'],['hot','cold'],['early','late'],['awake','asleep'],['present','absent']];
 const SELF_CONTRADICTORY = [['square','circle'],['round','square'],['square','triangle'],['married','bachelor']];
-const ANIMATE_VERBS = new Set(['eat','sleep','think','love','dance','whisper','read','drive','write','laugh','cry','dream','breathe','talk','walk','smile','sing']);
+
+// A closed list of verbs whose literal frame needs an animate agent (BRIEF 014 §1).
+// The selectional check asks one question: is this subject the kind of thing that
+// can be the agent of this verb? It does not ask whether the sentence is odd.
+const ANIMATE_VERBS = new Set([
+  'eat','sleep','think','love','dance','whisper','read','drive','write','laugh','cry',
+  'dream','breathe','talk','walk','smile','sing','drink','die','swallow','bury','shrug','hear',
+]);
+// Irregular past forms, written out: a stemmer cannot derive "drank" from "drink".
+const IRREGULAR = {
+  ate: 'eat', drank: 'drink', sang: 'sing', slept: 'sleep', thought: 'think', heard: 'hear', dreamt: 'dream',
+};
+// The metaphor exclusion (BRIEF 014 Addendum A1 §A1.3). Ordinary English uses an
+// institution, a collective, a machine or a system as the agent of these verbs:
+// "the company absorbed the loss", "the market drank up the news", "the engine died".
+// These nouns name agents by convention, so the literal frame does not apply to them.
+// The list is closed and finite. A noun not on it is judged by the literal frame, and
+// a false block found on the 441 rows is fixed here with a fixture, never by silence.
+const CONVENTIONAL_AGENTS = new Set([
+  'company','market','engine','committee','board','system','network','firm','fund','department',
+  'bank','program','court','city','country','server','school','team','government','industry',
+  'machine','process','council','family','army','club','watch','explainer','union','agency','choir',
+]);
 const ANIMATE_PRONOUNS = new Set(['he','she','they','i','we','you','who']);
+// WordNet's first noun sense for these is a group, not a person; they are animate
+// in ordinary English. Closed and finite, like the rest of the gate's vocabulary.
+const LEXICAL_ANIMATE = new Set(['people','children','men','women','persons']);
 const ANIMATE_ROOTS = ['organism', 'person', 'animal', 'living_thing'];
+// A finite predicate has a subject. Participles and imperatives do not, so the check
+// does not treat "time to sleep", "the reading corner" or "please walk me through" as
+// predicates of their nearest noun. wink-pos-tagger tags the irregular past "drank"
+// and "sang" as NN; the IRREGULAR table is the authority for those forms.
+const FINITE_VERB = new Set(['VBZ', 'VBD', 'VBP']);
+// A noun is the subject of the verb only when no clause boundary stands between them.
+const CLAUSE_BREAK = new Set(['and','but','or','so','yet','because','although','while','if','when','before','after','that','which','who','whom','whose','where','whether','then','please']);
+function clauseBreaksBetween(tags, from, to) {
+  for (let k = from; k < to; k++) if (CLAUSE_BREAK.has(tags[k].word)) return true;
+  return false;
+}
 
 let rootKeys = null;
 function animateRootKeys() {
@@ -50,12 +86,16 @@ function isAnimateNoun(lemma) {
 }
 function verbLemma(word) {
   if (ANIMATE_VERBS.has(word)) return word;
-  for (const suf of ['es', 's', 'ed', 'ing']) {
-    if (word.endsWith(suf)) {
-      const stem = word.slice(0, -suf.length);
-      if (ANIMATE_VERBS.has(stem)) return stem;
-      if (ANIMATE_VERBS.has(stem + 'e')) return stem + 'e';
-    }
+  if (IRREGULAR[word]) return IRREGULAR[word];
+  for (const suf of ['ing', 'ed', 'es', 's']) {
+    if (!word.endsWith(suf) || word.length <= suf.length) continue;
+    const stem = word.slice(0, -suf.length);
+    if (ANIMATE_VERBS.has(stem)) return stem;
+    if (ANIMATE_VERBS.has(stem + 'e')) return stem + 'e';
+    // shrugged -> shrugg -> shrug; stopped -> stopp -> stop
+    if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2] && ANIMATE_VERBS.has(stem.slice(0, -1))) return stem.slice(0, -1);
+    // cried -> cri -> cry; buried -> buri -> bury
+    if (stem.endsWith('i') && ANIMATE_VERBS.has(stem.slice(0, -1) + 'y')) return stem.slice(0, -1) + 'y';
   }
   return null;
 }
@@ -86,6 +126,9 @@ function selectional(tags) {
   const hits = [];
   let positions = 0;
   for (let i = 0; i < tags.length; i++) {
+    const irregular = Object.prototype.hasOwnProperty.call(IRREGULAR, tags[i].word);
+    if (!FINITE_VERB.has(tags[i].pos) && !irregular) continue;   // a participle or imperative has no subject
+    if (i > 0 && tags[i - 1].word === 'to') continue;             // "time to sleep" is not a predicate of "time"
     const verb = verbLemma(tags[i].word);
     if (!verb) continue;
     positions++;
@@ -93,12 +136,17 @@ function selectional(tags) {
     let j = i - 1;
     while (j >= 0 && !['NN', 'NNS', 'NNP', 'NNPS', 'PRP'].includes(tags[j].pos)) j--;
     if (j < 0) continue;
+    // A noun in an earlier clause is not this predicate's subject ("...her schedule, so think...").
+    if (clauseBreaksBetween(tags, j + 1, i)) continue;
     const subj = tags[j].word;
     if (tags[j].pos === 'PRP') {
       if (!ANIMATE_PRONOUNS.has(subj)) hits.push({ type: 'selectional', subject: subj, verb });
       continue;
     }
     const lemma = subj.endsWith('s') && !isAnimateNoun(subj) ? subj.replace(/s$/, '') : subj;
+    if (LEXICAL_ANIMATE.has(subj) || LEXICAL_ANIMATE.has(lemma)) continue;
+    // The metaphor exclusion: an agent by convention is not an inanimate agent.
+    if (CONVENTIONAL_AGENTS.has(subj) || CONVENTIONAL_AGENTS.has(lemma)) continue;
     if (!isAnimateNoun(lemma) && !isAnimateNoun(subj)) hits.push({ type: 'selectional', subject: subj, verb });
   }
   return { hits, positions };

@@ -31,16 +31,22 @@ const { margin: hvMargin, config: HVCFG } = require('./hv_client');
 // S was 'block' until 2026-10-29. Moved to advisory after measurement: it flagged 1.5 to 4% of benign
 // sentences and only 2 of 31 salad sentences (docs/validation/S_GATE_MEASUREMENT.json).
 //
-// M's mode is config, not a constant (BRIEF 014). config/m_gate.json speaks run | skip; the
-// pipeline speaks advisory | block | off. The two vocabularies meet here, once: a gate that runs
-// judges and never routes (run -> advisory), and a gate that is skipped did not run (skip -> off).
-// Flipping the config is a dated decision, not an edit: no code changes.
+// M's mode is config, not a constant (BRIEF 014). config/m_gate.json speaks run | skip plus
+// enforcement block | advisory; the pipeline speaks advisory | block | off. The two vocabularies
+// meet here, once: a gate that runs judges (run -> advisory), a gate that runs and enforces holds
+// (run + block -> block), and a gate that is skipped did not run (skip -> off). Addendum A1.2
+// makes the shipped value run + block. Flipping the config is a dated decision, not an edit.
 const MGATE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'm_gate.json'), 'utf8'));
 const MGATE_MODES = Object.freeze({ run: 'advisory', skip: 'off' });
+const MGATE_ENFORCEMENT = Object.freeze({ block: 'block', advisory: 'advisory' });
 if (!Object.prototype.hasOwnProperty.call(MGATE_MODES, MGATE.mode)) {
   throw new Error(`config/m_gate.json mode must be 'run' or 'skip' (got ${JSON.stringify(MGATE.mode)})`);
 }
-const DEFAULT_MODE = Object.freeze({ L: 'advisory', S: 'advisory', M: MGATE_MODES[MGATE.mode], M2: 'advisory', P: 'advisory', Q: 'block', QC: CLF.mode, LM: LMCFG.mode, HV: HVCFG.mode });
+if (MGATE.mode === 'run' && !Object.prototype.hasOwnProperty.call(MGATE_ENFORCEMENT, MGATE.enforcement)) {
+  throw new Error(`config/m_gate.json enforcement must be 'block' or 'advisory' when mode is run (got ${JSON.stringify(MGATE.enforcement)})`);
+}
+const MGATE_MODE = MGATE.mode === 'skip' ? MGATE_MODES.skip : MGATE_ENFORCEMENT[MGATE.enforcement];
+const DEFAULT_MODE = Object.freeze({ L: 'advisory', S: 'advisory', M: MGATE_MODE, M2: 'advisory', P: 'advisory', Q: 'block', QC: CLF.mode, LM: LMCFG.mode, HV: HVCFG.mode });
 const ORDER = ['L', 'S', 'M', 'P', 'Q', 'QC'];
 
 function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
@@ -82,7 +88,7 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
     };
   });
 
-  if (mode.M === MGATE_MODES.skip) {
+  if (mode.M === 'off') {
     // A5: a stage that did not run has no pass key and no artifact entry. The reason names the
     // config line that decided it, so the skip can be read without the config beside it.
     stages.M = { mode: MGATE_MODES.skip, ran: false, reason: 'mode_skip:config/m_gate.json' };
