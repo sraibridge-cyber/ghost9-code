@@ -1,8 +1,8 @@
-# State of play — rev 17
+# State of play — rev 18
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `9010ba4`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `153c16e`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -49,6 +49,10 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **The architect gave the specialist mandate.** *"you're the specialist I'm the architect meaning my documents are references that you can build from, learn from my mistakes, and grow on my successes."* `docs/architecture/DESIGN-LESSONS-v1.md` (10,522 B, `2a638c84…`) answers it with six mistakes he has already paid for, five inheritances worth growing, and **two calls made by the specialist instead of handed back**: `HR = μ × CH` is retired as a computed score (it is `μ` or `0`, and it cannot show the drift it was chosen for), and the order of measurement is set — entry layer first, every unbuilt layer `UNKNOWN`.
 - **The fractal claim is now measured, not asserted.** On the code as it stands, a two-parent split of the eight domains (weights `0.45`/`0.55`) reproduces the flat eight-weight `μ` to a worst relative difference of **`1.76e-15`** over four evaluations. A17 is a regression guard.
 - **The same test found a new defect.** `weightedGeometricMean` collapses `μ` to `0` for a zero score at **zero** weight (`coherence_calculus.js:190`), where v4 §4 says *positively weighted*. Unreachable today — all eight weights are positive — and reachable the moment a layer drops a domain by zeroing its weight. Recorded, not fixed.
+- **The architect placed the veto in the math.** *"I honestly don't like human or machine having veto in our kernel I think the only veto power should reside in the math, which requires the math to be honestly and truthfully configured"* `docs/architecture/MATH-VETO-v1.md` states the rule so it can fail: **a veto is any path that can change a verdict without a number comparison.** A human override that lets something through is a veto too — a waiver, the same defect with the opposite sign.
+- **Six veto-holders measured in `src/`, and one of them is ours, not the model's.** The human waiver at `ghost_face.js:255-260` builds `{ pass: true }` and skips the prefilter, with the comment *"after a human decision"*. The machine veto was already refused: M2 throws unless it is `advisory` (`prefilter.js:142`). The tree had never refused the human one, and that path is the oldest veto we own.
+- **A gate becomes a layer, per his own Senior Report §5.2** (*"Each Gate: N = 2-4, τ = custom"*). `R` and `G` stop returning booleans and become `μ_R ≥ τ_R`, `μ_G ≥ τ_G`. Consequently **a gate that has not been configured does not get a veto** — it reports `UNKNOWN` and the item is held. That is a visible cost in the hold queue, and it is the honest one.
+- **The cost is written down, including the one that changes a meaning.** A threshold always admits something, so an absolute prohibition is not a threshold: it is a **scope exclusion**, never scored and never admitted, with its reason declared. The ethical pole is a prohibition before it is a measurement.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
 - **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, and no layer table (10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`).
@@ -113,6 +117,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **Nothing in `src/` has changed since `d289ec5`.** Every finding above is a row, left alone. D1 is the first brief that touches the admission path.
 - **The layer table is a design and a brief, not a table.** `config/layers.json` and `src/layers.js` do not exist until BRIEF 018 runs. The ten values are still where they always were.
 - **Four of the owner's Drive documents were not read.** The variable-determination record lists them by name and makes no claim about them.
+- **The math-veto rule is not in force.** No code was changed for it; §5 of `MATH-VETO-v1.md` is a cost sheet awaiting acceptance.
 - **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
 - **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
@@ -208,7 +213,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 - **Four of the owner's own documents were read for method, not for endorsement.** The v4 formal specification, the configuration guide, the 2026-07-09 Senior Report and the release-pipeline example. Each is hashed and copied; each is cited by section in the new document. Four further documents were listed and left unread, and the record says which and why.
 - **The determination rule was not invented here — it was already written.** The Senior Report's variable table marks four fields "YOU", one "CALCULATED" and one "YOU (empirical)". The restatement of 2026-12-13 is the same rule, and the record now carries it in a form a builder can execute: nine rows, a class each, a required record each, and an order.
-- **`HR` is a conflict between his own documents and is left open.** Writing that down is the point: a table that quietly preferred one reading would be deciding his question under a technical label.
+- **`HR` was a conflict between his own documents and was left open in that revision.** Writing it down was the point: a table that quietly preferred one reading would be deciding his question under a technical label. Rev 17 closes it.
 - **The fractal claim is now arithmetic.** v4 §10 gives the parent formula and the flattened weights; §15.7 makes equality a conformance test. A17 is the first assertion in this program that can be run against existing code without changing it.
 - **Two of A1's schema rows were too thin and are corrected.** Seven fields per term, and no stored aggregate. A1's three provenance classes stand.
 - **One value is now understood differently.** `0.9430` is not just an uncalibrated threshold: it is a τ used as an illustration in his guide, promoted to a pass boundary in code. Nothing in the code distinguishes an example from a measurement, which is what the table exists to fix.
@@ -223,3 +228,11 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **Six lessons are now written down with their costs.** Lost tests counted before they were lost; an example promoted to a boundary; a default carrying a verdict; a formula multiplying a verdict by a gate; a design withheld as a reveal; a validation claim wider than its set. Each becomes a rule this project already enforces, which is the useful form for a lesson.
 - **The reference corrected itself, and that is inherited.** v4 §17 withdraws the universal-validation framing of the earlier report. The discipline in the later document is the part worth copying, and it is already this project's R11 in different words.
 - **Nothing in `src/` changed.** Seventeen revisions; the same ten values; one new finding; one new measurement.
+
+## 18. Rev 18 — what changed on 2026-12-13
+
+- **The veto moved from a person to an arithmetic comparison, in the design.** The rule is testable because it is stated as a failure condition: a path that changes a verdict without a number comparison. Waivers are vetoes.
+- **The search found the human override, and it was not in a protected place.** `/quarantine/release` with `override: true` writes `pass: true` as a literal and bypasses the prefilter (`ghost_face.js:255-260`, `:354-371`). Five other veto-holders were named with their lines: the disabled stage, the mode flip, the literal verdict, the invented `mu`, and — already correct — the model that may not decide.
+- **Gates lose their editorial power and gain a configuration requirement.** Each becomes a layer with terms, weights and a measured τ. Until it has one, it holds rather than blocks. The hold queue becomes the visible price of an unconfigured gate.
+- **One meaning changed, and it is stated rather than assumed:** an absolute prohibition is a scope exclusion, not a threshold, because a threshold can be passed and a prohibition cannot.
+- **Nothing in `src/` changed.** The rule awaits acceptance; §5 is the cost sheet, and §5.2 is the part that deserves argument before agreement.
