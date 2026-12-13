@@ -1,8 +1,8 @@
-# State of play — rev 10
+# State of play — rev 11
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `d8482de`. **Merged today:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, **on the remote**, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead** — inside `main`, nothing to merge); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `bd4529e`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -22,15 +22,16 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **Sealed archive:** `sraibridge-cyber/ghost9` @ `0c34b39`. Do not touch, do not select as a project, never force into it.
 - **C2a merged and verified.** Content leaves only through a screened node, from one predicate both doors import. Pending nodes are listed and never read. Block mode fails closed at `QC` when no classifier is reachable.
 - **C3 measured, pushed and independently reproduced.** CC v4 does not detect fabrication: AUC `0.500`, exactly chance. It is a better contradiction detector (`1.000`) and harm-register detector (`0.938`) than v3.2. Nothing is wired.
-- **The belt is accepted and merged.** `feat/belt` @ `b2a7835` (three commits off `55e09e8`) merged into `main` as `d289ec5`, `--no-ff`, parents `70af56e` + `b2a7835`, six files, `+837 −15`. BRIEF 011 was not merged separately: it is inside the belt. **Measured by the PM on the merged tree**, from a clean clone: `belt_probe` 8 of 8 with NC1–NC4 rejected, `kl1_contractions_probe` 6 of 6, `regression/run.js` 19 passed 0 failed, `kernel_integration_test.js` complete. Verdict digest `a4452705…`, L token digest `08110e8a…`, P token digest `f3ee86e9…`, all unchanged from the freeze.
+- **The belt is accepted and merged.** `feat/belt` @ `b2a7835` (three commits off `55e09e8`) merged into `main` as `d289ec5`, `--no-ff`, six files, `+837 −15`. BRIEF 011 was not merged separately: it is inside the belt. **Measured by the PM on the merged tree**, from a clean clone: `belt_probe` 8 of 8 with NC1–NC4 rejected, `kl1_contractions_probe` 6 of 6, `regression/run.js` 19 passed 0 failed, `kernel_integration_test.js` complete. Verdict digest `a4452705…`, L token digest `08110e8a…`, P token digest `f3ee86e9…`, all unchanged from the freeze.
 - **What the belt guarantees.** One surface on the path; every token a stage publishes is accounted for in it (rule P1); each stage names its lens; P's lens is recomputed by the probe rather than trusted (P1.1); a span may be shared only where `CONTRACTIONS` explains the group, with the exact words and count (P1.2′); a stage publishing L's reading under P's lens is rejected (NC3); a shared span with no map, or with the wrong count, is rejected (NC4).
-- **013's papers, four corrections and one erratum.** `BRIEF-013-the-belt.md` (`1c3f884`), `A1` (`28e21e2`), `A2` (`7f640c5`), `A3` (`4cea151`), `A4` (`d1beb6e`), `A5` (`d8482de`, 2,739 B). A2 withdrew A1.1; A4 withdrew P1.2; A5 withdraws A4.4's example, not its rule.
+- **013's papers, four corrections and one erratum.** `BRIEF-013-the-belt.md` (`1c3f884`), `A1` (`28e21e2`), `A2` (`7f640c5`), `A3` (`4cea151`), `A4` (`d1beb6e`), `A5` (`d8482de`, 2,739 B, sha3-512 `c9214657…`). A2 withdrew A1.1; A4 withdrew P1.2; A5 withdrew A4.4's example, not its rule.
+- **BRIEF 015 issued — the system audit.** `docs/briefs/BRIEF-015-system-audit.md` (`bd4529e`, 7,214 B, sha3-512 `f44f1669…`). A census of the **36 modules** in `src/`: constructed by which live path, the term of which formula supplied, and what it reads and writes. Four statuses, defined so they cannot drift: WIRED, ORPHAN, STUB, UNKNOWN. SS computed or declared uncomputable. Two controls red before the table counts.
 - **The belt freeze reproduces.** At `55e09e8`: `src/prefilter.js` 9,124 B sha3-512 `9cab60db…` / sha3-256 `f718c85d…`; `src/gate_lexical.js` 6,530 B `bd737915…` / `78c3f999…`; `src/gate_pragmatic.js` 10,714 B `f14f9900…` / `a883481b…`. Line counts are newline counts: 204/91/314.
-- **Post-merge hashes at `b2a7835`, before the merge changed nothing:** `artifact.js` 3,485 B `7b1ab35e…`, `prefilter.js` 9,813 B `a8e04e7e…`, `gate_lexical.js` 7,274 B `25fe8771…`, `gate_pragmatic.js` 11,918 B `4ef5174c…`, `belt_probe.js` 28,165 B `deb6c9bc…`.
+- **Post-merge hashes at `b2a7835`, and the merge changed nothing in them:** `artifact.js` 3,485 B `7b1ab35e…`, `prefilter.js` 9,813 B `a8e04e7e…`, `gate_lexical.js` 7,274 B `25fe8771…`, `gate_pragmatic.js` 11,918 B `4ef5174c…`, `belt_probe.js` 28,165 B `deb6c9bc…`.
 - **BRIEF 014 issued, not started.** `BRIEF-014-M-body.md` (`7890084`, 8,839 B, sha3 `dbd323bc…`). M's body decided: the live checks stay, the WordNet harm/cohesion body goes to `archive/superseded/2026-12-04/`, harm categories reserved for H, mode moves into `config/m_gate.json` as `skip`.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
-- **Still unrepaired:** F4 (four tier definitions), System Sanity absent, merge carries no provenance, spectral graph unreachable (strings only, `ghost_persistence.js:313`/`:366`), M has two bodies and its mode is a constant, `|| 'STM'` at 10 sites against AGENTS.md's 8.
+- **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`.
 
 ## 2. The numbers that matter, verified
 
@@ -60,7 +61,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | Step | State | Notes |
 |---|---|---|
 | **B1 — BRIEF 013, the belt** | **accepted and merged** `d289ec5` | 8 of 8, four controls rejected, digests unmoved, four suites green on the merged tree. |
-| **M1 — system audit (C5 + C6)** | **next** | Not a suite run. A table: component · position · term of which formula it supplies · status, with UNKNOWN where unknown. Every component checked for a live constructing path (R8). SS computed or declared uncomputable. |
+| **M1 — BRIEF 015, the system audit** | **issued `bd4529e`, 7,214 B, sha3-512 `f44f1669…` — next** | Not a suite run. A table of the 36 modules: constructed by which live path, which term supplied, status. SS computed or declared uncomputable. NC-W1 and NC-W2 red first. No `src/` edit. |
 | **M2 — merge `fix/q-scope`** | after M1 | 2 commits, C2b; touches `gate_quarantine.js` and adds a probe and a doc. Conflict-free against `main` today. Verdicts will move here; they must move for this reason alone, and the audit is re-run after it. |
 | **M3 — merge `audit/cc-v4-calibration`** | after M2 | One commit: an audit script and a validation document, no `src/`. Decide once whether tooling lives on `main` or in `archive/`. |
 | **M4 — archive merged branches** | after M3 | `fix/screen-contract` and `feat/p-context-model` are 0 ahead. No empty merge commits. Keep `feat/belt` as the record of the run. |
@@ -70,7 +71,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | **B5 — router** | before H | The packet, one policy table, one disposition, one audit line, no per-gate blocking. |
 | **B6 — P absence→`undecidable`** | before P-REF | Turns 47 artifact-only failures into holds. |
 | **B7 — H** | after the router | Built from nothing. The 38 old patterns become evidence, not body. |
-| **C2c / C9 / C5 / C4 / C6 / C7 / C8** | queued | Settle, population audit, sanity, thresholds, wiring, merge measured, provenance. C5 and C6 are M1. |
+| **C2c / C9 / C4 / C7 / C8** | queued | Settle, population audit, thresholds, merge measured, provenance. C5 and C6 are M1. |
 | **C2b — Q pattern scope** | done in content, on the remote | A7 green; Q3/Q4 stay `KNOWN_LIMIT`. Merge is M2. |
 | **C2d / C2a.2** | latent | Gap mechanism for `keep X from Y`; unknown screen label. |
 
@@ -84,7 +85,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - That any working tree matches `main` — run `git rev-parse HEAD` and fetch first.
 - **Everything on `audit/cc-v4-calibration`.** Its audit script and validation document are read, not run from here.
 - **The C2b probe on `fix/q-scope`.** Reported green by the specialist; not re-run by the PM, and not yet on `main`.
-- **The system audit does not exist yet.** Nothing on this page is an audit of the whole; M1 is where that begins.
+- **The system audit does not exist yet.** BRIEF 015 is issued; no table exists. Nothing on this page is an audit of the whole.
 - **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
 - **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
@@ -94,7 +95,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 6. Next three actions
 
-1. **M1 — the system audit** on `d289ec5` + the addenda: the wiring table, SS computed or declared uncomputable, `|| 'STM'` counted where it lives.
+1. **Run BRIEF 015** on `bd4529e`: entry points argued first, then the 36-row table, SS computed or declared uncomputable, NC-W1 and NC-W2 red before the table counts.
 2. **M2 — merge `fix/q-scope`**, then re-run the audit and the belt. One reason for any movement.
 3. **M3/M4 — the audit branch and the dead branches**, then BRIEF 014 on top of a tree that is one tree.
 
@@ -128,6 +129,13 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The belt passed and was merged.** `b2a7835` gives `probe: 8 of 8`, P1 8085/8085, P1.1 441/441, P1.2′ 24 groups on 22 rows with 0 gaps, NC1–NC4 rejected, all three digests unmoved. Merged as `d289ec5` with `--no-ff`. Four suites re-run by the PM on the merged tree: 8 of 8, 6 of 6, 19/0, kernel complete.
 - **A5 issued:** A4.4's example — `the` and `city` on one span — was rejected by P1, not by P1.2′, so it tested nothing. The isolating form is one unit published twice; the count case is `he`/`is`/`is`. A4.4's rule stands.
 - **`fix/q-scope` is on the remote** at `29e9b0a`; rev 9 said unpushed. The branch was pushed; the record was stale.
-- **`fix/screen-contract` and `feat/p-context-model` are 0 ahead** and need no merge. All four live merges are conflict-free against `main` (`git merge-tree --write-tree`).
-- **The PM told the owner rev 10 was recorded when it was not.** No line existed. Code Buff found it by fetching `main`. STATE gains the rev 10 rule: a claim that this record says something is checked by fetching it.
+- **`fix/screen-contract` and `feat/p-context-model` are 0 ahead** and need no merge. All four live merges are conflict-free against `main`.
+- **The PM told the owner rev 10 was recorded when it was not.** No line existed. Code Buff found it by fetching `main`.
 - Queue rewritten around four merge steps, M1–M4, with the system audit first.
+
+## 11. Rev 11 — what changed on 2026-12-13
+
+- **BRIEF 015 issued** (`bd4529e`, 7,214 B, sha3-512 `f44f1669…`). The audit is now a brief with pre-set acceptance, not a paragraph in a chat. R4 satisfied: it sits in `docs/briefs/` on `main` and its hash is in the M1 row.
+- The pre-registered counts, measured by the PM at `d289ec5` before the brief existed: **36** modules in `src/` (top level, no subdirectories); `system_sanity`/`systemSanity` **0 hits** outside `archive/`; `|| 'STM'` **10 in `src/`**, **3 in `ui/`**. Agreement is not evidence; disagreement is a finding.
+- The audit defines four statuses and allows a fifth answer, UNKNOWN, because a row that cannot be decided is a result and not a reason to write something that looks finished.
+- Nothing else moved. `fix/q-scope` is still M2, the audit branch M3, the dead branches M4.
