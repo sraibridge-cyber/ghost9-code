@@ -173,4 +173,24 @@ Appended under §8. No rule above is edited. R13 stands; R19 covers the claim R1
 
 ---
 
+## 12. The verification rule, added 2026-12-13 (R21)
+
+**Why it exists, in the architect's own words.** *"Verify everything. Don't assume the architect, another member of the AI team, yourself, or even the document is a hundred percent correct. Everything must be confirmed, not assumed. For to assume is to make an ass out of u and me."*
+
+He called it a joke. It is the most accurate sentence in this file.
+
+**R21 — Nothing is confirmed by who said it.** The architect, a document, a teammate, a model and the reader of this file are each right most of the time and wrong some of the time. So no claim enters the record on authority. It is checked against the thing it describes: the bytes of the file, the line of the code, the table from the run, the hash of the copy, the count in the corpus. **His documents are a starting point and a direction — they say so themselves — and a starting point is not a fact.** A sentence of his is evidence of what he intended on a date, not evidence of what the tree does today.
+
+**R21.1 — A confirmation names its method.** "Confirmed" with no method is an opinion with a stronger word. Each confirmation says how: `read prefilter.js:115`; `ran the probe five times, three failed`; `sha3 differs from the sealed value`; `the architect said so on 2026-12-13, and the record cites him as the source, not as proof`. A claim whose method cannot be named is **UNKNOWN**, and UNKNOWN holds.
+
+**R21.2 — Check the thing where it decides.** A value read at boot is a claim about boot. A document read last month is a claim about last month. The check happens where the decision happens, not where the fact was first learned. This is why `LAYER-TAU` A4 requires `config_hash` and `read_at` from one act of reading, and why a hash that came from a different moment is a finding rather than a refresh.
+
+**What this rule does not ask.** It does not ask anyone to re-verify the world before every sentence — that would stop all work. It asks two things: no claim enters on authority alone, and the thing you are about to rely on is checked at the point of reliance. Both are cheap. Skipping them has cost this project a ceiling, a corpus, a brief, and a day.
+
+Recorded as the class §0 named: *a value supplied where a measurement was owed* — now extended from numbers to sentences, and applied to the architect, to Code Buff, and to me.
+
+Appended under §8. No rule above is edited: R14 tells me to read his documents, R15 tells me to resolve what they leave open, and R21 tells me that reading is not believing.
+
+---
+
 **Reading order, from this revision:** `docs/MEMORY.md` (what the system is and what is measured) → `AGENTS.md` (how to work) → `docs/STATE.md` (where things stand) → the brief.
