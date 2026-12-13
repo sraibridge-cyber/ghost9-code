@@ -38,7 +38,7 @@ The layer rule is `R(S) = μ_R ≥ τ_R`. `τ` is the one fitted field. The fitt
 
 A τ that was fitted and confirmed on the same rows is a **proposal**. It may be reported, compared and charted. It may not judge.
 
-**This is not a new burden; it is the standard the archtect's own §6 already sets** — *"score clustering alone cannot determine an acceptable threshold"* — applied to the number that came out of the clustering.
+**This is not a new burden; it is the standard the architect's own §6 already sets** — *"score clustering alone cannot determine an acceptable threshold"* — applied to the number that came out of the clustering.
 
 ## 4. What this says about the numbers we already have
 
