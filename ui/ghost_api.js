@@ -10,6 +10,21 @@ const GHOST = {
   SEAL: '2026-07-04_Tulsa_OK'
 };
 
+// The token is entered once and kept in localStorage. Both doors require it; a 401
+// clears it and marks the backend offline, so the UI does not present a dead token.
+const TOKEN_KEY = 'gh_token';
+function _token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
+function _authHeaders(extra) {
+  const t = _token();
+  const h = { ...(extra || {}) };
+  if (t) h.Authorization = 'Bearer ' + t;
+  return h;
+}
+GHOST.setToken = t => {
+  try { if (t) localStorage.setItem(TOKEN_KEY, String(t)); else localStorage.removeItem(TOKEN_KEY); } catch {}
+  return !!t;
+};
+
 // ============================================
 // OFFLINE STATE SIMULATION
 // ============================================
@@ -74,7 +89,8 @@ async function ghostFetch(base, path, opts = {}) {
   const isFace = base === GHOST.FACE;
   
   try {
-    const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(opts.timeout || 3000) });
+    const r = await fetch(url, { ...opts, headers: _authHeaders(opts.headers), signal: AbortSignal.timeout(opts.timeout || 3000) });
+    if (r.status === 401) { GHOST.setToken(''); _offline.online = false; throw new Error('HTTP 401'); }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     _offline.online = true;
@@ -239,7 +255,7 @@ async function resyncOfferings() {
   for (const off of _offline.offerings) {
     try {
       const r = await fetch(GHOST.FACE + '/devour', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: _authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ text: off.text, ts: off.ts }),
         signal: AbortSignal.timeout(5000)
       });

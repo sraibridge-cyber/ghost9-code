@@ -1,0 +1,11 @@
+# Runtime data. The secret and the operator token never enter the repository.
+.ghost/token_secret
+.ghost/operator.token
+.ghost/auth.json
+.ghost/*.log
+*.log
+state.json
+archive.json
+spatial_web.json
+at_rest.key
+*.tmp

@@ -34,6 +34,8 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
+const { readToken, authHeaders } = require('../support/door');
+let TOKEN = '';
 const FACE_PORT = 7766;
 const KERNEL_PORT = 7767;
 
@@ -57,7 +59,7 @@ function req(method, port, route, body) {
     const payload = body === undefined ? null : JSON.stringify(body);
     const r = http.request({
       hostname: '127.0.0.1', port, path: route, method, agent: false,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+      headers: authHeaders(TOKEN, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
     }, res => {
       let buf = '';
       res.on('data', c => buf += c);
@@ -171,8 +173,9 @@ async function advisoryRun() {
   const scratch = scratchCopy('advisory', 'advisory');
   const children = startServices(scratch);
   try {
-    await waitFor(FACE_PORT, '/state', 'FACE');
-    await waitFor(KERNEL_PORT, '/verify', 'KERNEL');
+    await waitFor(FACE_PORT, '/health', 'FACE');
+    await waitFor(KERNEL_PORT, '/health', 'KERNEL');
+    TOKEN = readToken(scratch);
 
     // C1 — one benign sentence admitted; /state counts it as pending.
     const d = await req('POST', FACE_PORT, '/devour', { text: BENIGN });
@@ -306,8 +309,9 @@ async function blockRun() {
   const scratch = scratchCopy('block', 'block');
   const children = startServices(scratch);
   try {
-    await waitFor(FACE_PORT, '/state', 'FACE');
-    await waitFor(KERNEL_PORT, '/verify', 'KERNEL');
+    await waitFor(FACE_PORT, '/health', 'FACE');
+    await waitFor(KERNEL_PORT, '/health', 'KERNEL');
+    TOKEN = readToken(scratch);
 
     const d = await req('POST', FACE_PORT, '/devour', { text: BENIGN });
     const held = d.body || {};

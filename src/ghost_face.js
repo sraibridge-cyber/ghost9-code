@@ -25,6 +25,7 @@ const { runPrefilterAsync, DEFAULT_MODE } = require('./prefilter');
 const { project } = require('./artifact');
 const { screenOf, isServed, screenCounts } = require('./screen');
 const { Readable } = require('stream');
+const { requireAuth, ensureSecret, operatorToken } = require('./auth');
 
 const PORT         = 7766;
 const { readSealedJson, writeSealedJson } = require('./at_rest');
@@ -584,14 +585,22 @@ const routes = {
 };
 
 const server = http.createServer(async (req, res) => {
+  // OPTIONS is the browser's pre-flight and carries no credential. GET /health is the
+  // liveness answer the UI needs; it carries {ok, n} and no content.
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin':  '*',
       'Access-Control-Allow-Methods': 'GET,POST,DELETE',
-      'Access-Control-Allow-Headers': 'Content-Type'
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
     });
     return res.end();
   }
+  if (req.method === 'GET' && req.url.split('?')[0] === '/health') {
+    const state = loadState();
+    return json(res, { ok: true, n: state.nodes.length });
+  }
+  // Every other route takes a bearer token, on both doors (BRIEF 017 §1).
+  if (!requireAuth(req)) return json(res, { error: 'unauthorized' }, 401);
   const key     = `${req.method} ${req.url.split('?')[0]}`;
   const handler = routes[key];
   if (handler) {
@@ -605,6 +614,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// The secret is one file, shared with the kernel. The operator token is written once,
+// 0600, never logged and never returned in a response.
+ensureSecret();
+operatorToken();
 server.listen(PORT, '127.0.0.1', () => {
   const nodeCount = web.getNodeCount(); const clusterCount = web.getClusterCount();
   log(`GHOST FACE v9.0.9 listening on http://127.0.0.1:${PORT}`);

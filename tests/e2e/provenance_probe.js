@@ -26,6 +26,8 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..', '..');
+const { readToken, authHeaders } = require('../support/door');
+let TOKEN = '';
 // The digest BRIEF 014 leaves. 014 ships M on but held 0 of the 441 in-repo rows,
 // so this is still the belt's a4452705…. The 500-row set is not in this repository (R5).
 const FROZEN_DIGEST = 'a4452705a497fbd36d264192a2bb3cf28927c0648a879393504d6e8a9ad8f71fd1902544e9066fa13d330b65df1b3e370ce5840a53fdcc94915c4f43600b2520';
@@ -106,7 +108,7 @@ function request(method, url, body) {
     const u = new URL(url);
     const payload = body === undefined ? null : JSON.stringify(body);
     const req = http.request({ hostname: '127.0.0.1', port: u.port, path: u.pathname + u.search, method,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}, agent: false },
+      headers: authHeaders(TOKEN, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}), agent: false },
       res => { let d = ''; res.setEncoding('utf8'); res.on('data', c => { d += c; }); res.on('end', () => resolve({ status: res.statusCode, text: d })); });
     req.on('error', reject);
     if (payload) req.write(payload);
@@ -145,7 +147,8 @@ async function main() {
   const statePath = path.join(scratch, 'data', 'state.json');
 
   try {
-    await waitFor('http://127.0.0.1:7766/state');
+    await waitFor('http://127.0.0.1:7766/health');
+    TOKEN = readToken(scratch);
 
     const BENIGN = 'The committee approved the new budget after a long discussion about staffing and office space';
     const admitted = await request('POST', 'http://127.0.0.1:7766/devour', { text: BENIGN });
@@ -352,7 +355,7 @@ async function main() {
     try {
       const sc = JSON.parse(runCfg); sc.mode = 'skip'; fs.writeFileSync(scratchCfg, JSON.stringify(sc, null, 2));
       startFace();
-      await waitFor('http://127.0.0.1:7766/state');
+      await waitFor('http://127.0.0.1:7766/health');
       const r = await request('POST', 'http://127.0.0.1:7766/devour', { text: BENIGN });
       const body = JSON.parse(r.text);
       check('A1.1 the skip case by config: M is ran:false, hash:null, reason names the config', () => {

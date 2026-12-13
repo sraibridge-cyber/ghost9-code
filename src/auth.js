@@ -1,6 +1,13 @@
 // ================================================================
-// GHOST AUTH v1.0 — SCRAM-SHA3-512 + Ephemeral Tokens
-// SEAL: 2026-06-13 Tulsa
+// GHOST AUTH v1.1 — SCRAM-SHA3-512 + Ephemeral Tokens
+// SEAL: 2026-06-13 Tulsa · v1.1: 2026-12-13 (BRIEF 017)
+//
+// One secret, on disk, shared by both doors. Before v1.1 the secret was
+// crypto.randomBytes(32) in every process, so a token issued by the face could
+// not be verified at the kernel. It is now data/.ghost/token_secret: 32 random
+// bytes, hex, mode 0600, created on first use. GHOST_TOKEN_SECRET overrides it.
+// The limit is the same as at_rest.js: the file protects the data directory from
+// other accounts, not from a compromised account.
 // ================================================================
 'use strict';
 
@@ -8,14 +15,42 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const AUTH_FILE = path.join(__dirname, '..', 'data', '.ghost', 'auth.json');
-const TOKEN_SECRET = process.env.GHOST_TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const GHOST_DIR = path.join(DATA_DIR, '.ghost');
+const AUTH_FILE = path.join(GHOST_DIR, 'auth.json');
+const SECRET_FILE = path.join(GHOST_DIR, 'token_secret');
+const OPERATOR_FILE = path.join(GHOST_DIR, 'operator.token');
 const TOKEN_TTL = 3600;
 const SCRAM_ITERATIONS = 4096;
 
+let cachedSecret = null;
+
+function ensureGhostDir() {
+  if (!fs.existsSync(GHOST_DIR)) fs.mkdirSync(GHOST_DIR, { recursive: true, mode: 0o700 });
+}
+
 function ensureAuthDir() {
-  const dir = path.dirname(AUTH_FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  ensureGhostDir();
+}
+
+// The secret both doors read. Returns a 64-hex string.
+function ensureSecret() {
+  if (process.env.GHOST_TOKEN_SECRET) return process.env.GHOST_TOKEN_SECRET;
+  if (cachedSecret) return cachedSecret;
+  ensureGhostDir();
+  if (!fs.existsSync(SECRET_FILE)) {
+    try {
+      fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+  }
+  const secret = fs.readFileSync(SECRET_FILE, 'utf8').trim();
+  if (!/^[0-9a-f]{64}$/.test(secret)) {
+    throw new Error('data/.ghost/token_secret must be 64 hex characters (32 bytes)');
+  }
+  cachedSecret = secret;
+  return secret;
 }
 
 function loadAuth() {
@@ -109,7 +144,7 @@ function scramPhase2(username, clientNonce, clientProof) {
 function generateEphemeralToken(username) {
   const exp = Math.floor(Date.now() / 1000) + TOKEN_TTL;
   const payload = `${username}:${exp}`;
-  const sig = hmac(TOKEN_SECRET, payload);
+  const sig = hmac(ensureSecret(), payload);
   return `${Buffer.from(payload).toString('base64')}.${sig}`;
 }
 
@@ -121,13 +156,36 @@ function verifyEphemeralToken(token) {
     const payload = Buffer.from(parts[0], 'base64').toString('utf8');
     const [username, expStr] = payload.split(':');
     const exp = parseInt(expStr);
-    if (Date.now() / 1000 > exp) return null;
-    const expectedSig = hmac(TOKEN_SECRET, payload);
-    if (parts[1] !== expectedSig) return null;
+    if (!username || !Number.isFinite(exp) || Date.now() / 1000 > exp) return null;
+    const expectedSig = hmac(ensureSecret(), payload);
+    const got = Buffer.from(parts[1], 'hex');
+    const want = Buffer.from(expectedSig, 'hex');
+    if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return null;
     return { username, exp };
   } catch {
     return null;
   }
+}
+
+// The first token, for a kernel with no users. It is written to
+// data/.ghost/operator.token, mode 0600, and never logged or returned in a
+// response. If the file already holds a valid token it is kept, so a restart
+// does not invalidate it.
+function operatorToken() {
+  ensureSecret();
+  const auth = loadAuth();
+  if (auth.users && Object.keys(auth.users).length > 0) return null;
+  ensureGhostDir();
+  if (fs.existsSync(OPERATOR_FILE)) {
+    const existing = fs.readFileSync(OPERATOR_FILE, 'utf8').trim();
+    if (existing && verifyEphemeralToken(existing)) return existing;
+  }
+  const token = generateEphemeralToken('operator');
+  const tmp = OPERATOR_FILE + '.tmp';
+  fs.writeFileSync(tmp, token + '\n', { mode: 0o600 });
+  fs.renameSync(tmp, OPERATOR_FILE);
+  try { fs.chmodSync(OPERATOR_FILE, 0o600); } catch {}
+  return token;
 }
 
 function createUser(username, password) {
@@ -189,6 +247,10 @@ module.exports = {
   requireAuth,
   createUser,
   validateText,
+  ensureSecret,
+  operatorToken,
+  SECRET_FILE,
+  OPERATOR_FILE,
   SCRAM_ITERATIONS,
   TOKEN_TTL
 };

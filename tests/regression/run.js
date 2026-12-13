@@ -12,6 +12,8 @@ const http = require('http');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'src');
+const { readToken, authHeaders } = require(path.join(ROOT, 'tests', 'support', 'door'));
+let TOKEN = '';
 
 const T = require(path.join(SRC, 'tesseract'));
 const { SpatialWeb } = require(path.join(SRC, 'spatial_web'));
@@ -212,7 +214,7 @@ function localRequest(method, url, body) {
       port: u.port,
       path: u.pathname + u.search,
       method,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+      headers: authHeaders(TOKEN, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
       agent: false,
     }, res => {
       let data = '';
@@ -256,8 +258,9 @@ async function runE2E() {
   const cleanup = () => { try { face.kill(); } catch {} try { kernel.kill(); } catch {} };
 
   try {
-    await waitFor('http://127.0.0.1:7766/state');
-    await waitFor('http://127.0.0.1:7767/verify');
+    await waitFor('http://127.0.0.1:7766/health');
+    await waitFor('http://127.0.0.1:7767/health');
+    TOKEN = readToken(scratch);
 
     const texts = [
       'We reviewed the quarterly data and found that revenue grew steadily across most regions this year',

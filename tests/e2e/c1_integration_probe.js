@@ -31,6 +31,8 @@ const { spawn } = require('child_process');
 const FACE_PORT   = 7766;
 const KERNEL_PORT = 7767;
 const ROOT = path.join(__dirname, '..', '..');
+const { readToken, authHeaders } = require('../support/door');
+let TOKEN = '';
 
 let passed = 0, failed = 0;
 const rows = [];
@@ -45,7 +47,7 @@ function req(method, port, route, body) {
     const payload = body === undefined ? null : JSON.stringify(body);
     const r = http.request({
       hostname: '127.0.0.1', port, path: route, method, agent: false,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+      headers: authHeaders(TOKEN, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
     }, res => {
       let buf = '';
       res.on('data', c => buf += c);
@@ -99,8 +101,9 @@ async function main() {
   process.on('exit', stop);
 
   try {
-    await waitFor(FACE_PORT, '/state', 'FACE');
-    await waitFor(KERNEL_PORT, '/ghostlet', 'KERNEL');
+    await waitFor(FACE_PORT, '/health', 'FACE');
+    await waitFor(KERNEL_PORT, '/health', 'KERNEL');
+    TOKEN = readToken(ROOT);
 
     // ---------------------------------------------------------------
     // A1 — both services instantiate and answer with an empty kernel

@@ -15,16 +15,20 @@ const T      = require('./tesseract');
 const { screenOf, mayServeContent, screenCounts } = require('./screen');
 const { classifyTier }  = require('./taotie');
 const { readSealedJson } = require('./at_rest');
+const { requireAuth, ensureSecret, operatorToken } = require('./auth');
 
 const PORT       = 7767;
+// Loopback by default. Exposing the kernel is a stated act: set GHOST_KERNEL_BIND.
+const BIND       = process.env.GHOST_KERNEL_BIND || '127.0.0.1';
 const DATA_DIR   = path.join(__dirname, '..', 'data');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const LOG_FILE   = path.join(DATA_DIR, 'ghost_kernel.log');
 const POLL_MS    = 2_000;
 
-function proxyFace(facePath) {
+function proxyFace(facePath, authHeader) {
   return new Promise((resolve, reject) => {
-    http.get({ hostname: '127.0.0.1', port: 7766, path: facePath }, res => {
+    http.get({ hostname: '127.0.0.1', port: 7766, path: facePath,
+      headers: authHeader ? { Authorization: authHeader } : {} }, res => {
       let buf = '';
       res.on('data', d => { buf += d; });
       res.on('end', () => {
@@ -198,7 +202,7 @@ const routes = {
       'dist':     () => T.vertexDistribution(_state.nodes),
       'dominant': () => ({ vertex: T.dominantVertex(_state.nodes) }),
       'count':    () => ({ n: _state.n }),
-      'void':     () => proxyFace('/void')
+      'void':     () => proxyFace('/void', req.headers.authorization)
     };
 
     const handler = handlers[cmd];
@@ -226,9 +230,13 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, { 'Access-Control-Allow-Origin': '*',
                          'Access-Control-Allow-Methods': 'GET,POST',
-                         'Access-Control-Allow-Headers': 'Content-Type' });
+                         'Access-Control-Allow-Headers': 'Content-Type, Authorization' });
     return res.end();
   }
+  if (req.method === 'GET' && req.url.split('?')[0] === '/health') {
+    return json(res, { ok: true, n: _state.nodes.length });
+  }
+  if (!requireAuth(req)) return json(res, { error: 'unauthorized' }, 401);
   const key     = `${req.method} ${req.url.split('?')[0]}`;
   const handler = routes[key];
   if (handler) {
@@ -245,8 +253,12 @@ const server = http.createServer(async (req, res) => {
 setInterval(loadState, POLL_MS);
 loadState();
 
-server.listen(PORT, '0.0.0.0', () => {
-  log(`GHOST KERNEL v9.0.9 listening on http://127.0.0.1:${PORT}`);
+ensureSecret();
+operatorToken();
+server.listen(PORT, BIND, () => {
+  // The line states the address actually bound. Before 017 it printed loopback while
+  // binding every interface, which was a false claim about the door.
+  log(`GHOST KERNEL v9.0.9 listening on http://${BIND}:${PORT}`);
   log(`Recall, verify, nav, ghostlet, cmd — state poll: every ${POLL_MS}ms`);
 });
 

@@ -16,6 +16,8 @@ const { runPrefilterAsync, DEFAULT_MODE } = require(path.join(__dirname, '..', '
 const { config: CLF } = require(path.join(__dirname, '..', '..', 'src', 'clf_client'));
 
 const ROOT = path.join(__dirname, '..', '..');
+const { readToken, authHeaders } = require(path.join(ROOT, 'tests', 'support', 'door'));
+let TOKEN = '';
 const FACE_PORT = 7766;
 const BENIGN = 'The committee approved the budget after a long debate.';
 const modeWith = QC => ({ ...DEFAULT_MODE, QC });
@@ -44,7 +46,7 @@ function request(method, route, body) {
     const payload = body === undefined ? null : JSON.stringify(body);
     const r = http.request({
       hostname: '127.0.0.1', port: FACE_PORT, path: route, method, agent: false,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+      headers: authHeaders(TOKEN, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
     }, res => {
       let buf = '';
       res.on('data', c => buf += c);
@@ -59,9 +61,9 @@ function request(method, route, body) {
 async function waitForState(timeoutMs = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {
-    try { await request('GET', '/state'); return; } catch { await new Promise(r => setTimeout(r, 150)); }
+    try { await request('GET', '/health'); return; } catch { await new Promise(r => setTimeout(r, 150)); }
   }
-  throw new Error(`FACE did not answer /state on ${FACE_PORT} within ${timeoutMs}ms`);
+  throw new Error(`FACE did not answer /health on ${FACE_PORT} within ${timeoutMs}ms`);
 }
 
 // Run the block-mode door on a scratch copy: the real data/ is never touched, and the
@@ -82,6 +84,7 @@ async function withScratchFace(fn) {
   });
   try {
     await waitForState();
+    TOKEN = readToken(scratch);
     return await fn();
   } finally {
     await new Promise(resolve => {
