@@ -20,6 +20,8 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 - **A band** is a floor and a ceiling on the same gate. Some gates need it: too little context and pragmatics cannot decide; too much and an instruction reads as content.
 - **A gate with no measured bound cannot block.** It reports `UNKNOWN`, and `UNKNOWN` holds the item.
 - **A bound must be seen twice.** Every empirical bound carries `replication` and `reproduced ∈ {yes, no, unexplained}`. `no` is not a bound; `unexplained` is UNKNOWN and holds. A τ fitted and confirmed on the same rows is a **proposal** and may not judge (`LAYER-TAU-v1-Addendum-A3`).
+- **A bound is checked where it decides.** Each row carries `config_path`, `config_hash`, `read_at`, and the hash comes from the same act of reading as the value. A file that changed under a verdict is a finding, not a refresh (`A4`).
+- **Nothing is confirmed by who said it** (R21). The architect's documents are direction, not fact; a teammate's report is a claim; my own sentence is a hypothesis until checked. A confirmation names its method, or it is `UNKNOWN`.
 - **Three-valued**: a layer that ran and passed is PASS, ran and failed is FAIL, could not be evaluated is UNKNOWN. UNKNOWN propagates through the conjunction and is never success.
 - **The chain**: `SS_n = SS_{n-1} ∧ bounds_n(μ_n)`. An item that reaches the end **is** memory. One UNKNOWN holds it at the named link.
 
@@ -29,7 +31,7 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 
 | class | fields | who | must carry |
 |---|---|---|---|
-| **empirical** | the bounds only | a measurement | dataset, rows, method, sealed/spent, date, **replication, reproduced** |
+| **empirical** | the bounds only | a measurement | dataset, rows, method, sealed/spent, date, **replication, reproduced, config_hash, read_at** |
 | **system** | every term `sᵢ` | the running system | seven fields: inputs, transformation, direction, edges, saturation, missing status, producer |
 | **lead** | weights, floors, targets | the architect | date and a rationale; **never** a dataset |
 
@@ -56,15 +58,15 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 | `docs/MEMORY.md` | this page |
 | `docs/STATE.md` | live state, queue, next actions |
 | `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only |
-| `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2 + **A3 (replication)**, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
+| `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2 + **A3 (replication)** + **A4 (checked where it decides)**, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
 | `docs/briefs/` | BRIEF 013–020 and their addenda; issued means committed with a hash in the queue |
 | `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13`, `ACCEPTANCE-019-2026-12-13` |
-| `AGENTS.md` | the rules: R1–R20. Read §9, §10 and §11 before writing a record |
+| `AGENTS.md` | the rules: **R1–R21**. Read §9–§12 before writing a record |
 | `files/drive/` | the architect's four CC/SS documents, hashed |
 
 ## 6. The queue, in order
 
-D1 (014 + A1 + A2 + A3 + A4) and BRIEF 019 are **accepted**; D2 (016) and D3 (017) accepted. Next: **BRIEF 020 A1** (the harness reports a dead child instead of a timeout) → L1 (018, layer table phase 1, now carrying `replication`) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
+D1 (014 + A1 + A2 + A3 + A4) and BRIEF 019 are **accepted**; D2 (016) and D3 (017) accepted. Next: **BRIEF 020 A1** (the harness reports a dead child instead of a timeout) → L1 (018, layer table phase 1, now carrying `replication`, `reproduced`, `config_hash`, `read_at`) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
 Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7); (b) name the two 441-row digests so they cannot be compared by mistake (`VERIFICATION` F1).
 
 ## 7. The traps — things that look true and are not
@@ -80,6 +82,7 @@ Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, fo
 9. **"Stdlib only" is not the state of the tree.** Three gates cannot load without a 35 MB npm dictionary. See `DEPENDENCY-RULING-v1`.
 10. **A dead server is reported as a timeout.** Hold port 7766 and the suite waits 8 s, then says `timed out` — never `address in use`. Deterministic on two machines. The 3-of-5 timing failure did not reproduce for either agent afterwards: **unexplained**, not a rule (`BRIEF-020-Addendum-A1`).
 11. **One sighting is not a rule** (R19). Three claims fell over in one day because each was one look: a ceiling, a corpus, a race.
+12. **A document is not proof.** His guide said `0.9430` as an illustration; the code made it a gate. Reading what he wrote is not the same as checking what the tree does (R21).
 
 ## 8. How to start a session
 
@@ -90,7 +93,8 @@ Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, fo
 5. **Run the red once before issuing the brief** (R19.1). A red that already passes is not a red.
 6. Red first. Then the change. Then the measured table.
 7. Report numbers with their commit, and name the stages the run exercised.
+8. **Check every number where it decides** (R21.2), and name how you checked it (R21.1).
 
 ---
 
-*The policy, the documents and the thresholds are the architect's. The measurements, the designs and the rules are the specialist's. The record wins over both recollections.*
+*The policy, the documents and the thresholds are the architect's — as direction, to be verified. The measurements, the designs and the rules are the specialist's. The record wins over both recollections.*
