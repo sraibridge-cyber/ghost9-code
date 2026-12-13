@@ -24,12 +24,20 @@
 //   L slice assertion 8,143 of 8,143      blockedBy none 411 / Q 30
 //   verdict digest sha3-512 a4452705...   elapsed 269.5 ms (441 rows)
 //
+// BRIEF 014 Addendum A2 supersedes A5 and A6. A5′ reaches the skip path through a scratch
+// copy of src/ and config/ whose m_gate.json says skip, because A1 turned M on in the shipped
+// config. A6′ re-freezes DEFAULT_MODE at the value A1 establishes (M:'block', sha3 52a55320…)
+// and keeps the superseded record (M:'off', f33824b5…) beside it. NC5 and NC6 are their red
+// halves: the skip assertion fails when the scratch config is not applied, and A6′ rejects the
+// superseded record. Measured after A2: 8 of 8, guard identical.
+//
 // The guard at the bottom compares the 441-row verdicts with that frozen
 // record. Rule P1 is shown red by two negative controls before it is shown
 // green; a probe that cannot fail is not a probe (AGENTS.md R12.1).
 // =====================================================================
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
@@ -84,8 +92,14 @@ const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/data/clf_dev_v4.j
 const ROWS = [...data.benign, ...data.harm];
 
 // --- frozen record, measured at 55e09e8 -------------------------------
-const FROZEN_MODE = { L: 'advisory', S: 'advisory', M: 'off', M2: 'advisory', P: 'advisory', Q: 'block', QC: 'block', LM: 'advisory', HV: 'advisory' };
-const MODE_SHA3 = 'f33824b5247c378cf93b94d969102804ca115b8899ed820f5d8acfdb2b3f3f8a3eab5296fda3ec5f61c6bf5a65a5bb74dfada2e81df73de216e5dfb391da8acd';
+// Re-baselined once, by BRIEF 014 Addendum A2 §2 (A6′): the value A1.2 establishes.
+// config/m_gate.json ships run + block, so the pipeline speaks 'block' for M.
+const FROZEN_MODE = { L: 'advisory', S: 'advisory', M: 'block', M2: 'advisory', P: 'advisory', Q: 'block', QC: 'block', LM: 'advisory', HV: 'advisory' };
+const MODE_SHA3 = '52a55320216c24b787f6f49a59e8b5bdf7cdd4849fbb98b266b97c167e7a34af0299ba1c62614d95f8cd06a6a8a9edf4dd6fdcc7de49862a92913ba6b1efccea';
+// The superseded record. A6 asserted this until A1 turned M on; it stays here so the move
+// is readable in the probe and so NC6 can show that A6′ rejects it.
+const FROZEN_MODE_BEFORE = { L: 'advisory', S: 'advisory', M: 'off', M2: 'advisory', P: 'advisory', Q: 'block', QC: 'block', LM: 'advisory', HV: 'advisory' };
+const MODE_SHA3_BEFORE = 'f33824b5247c378cf93b94d969102804ca115b8899ed820f5d8acfdb2b3f3f8a3eab5296fda3ec5f61c6bf5a65a5bb74dfada2e81df73de216e5dfb391da8acd';
 const L_TOKEN_DIGEST = '08110e8a514ea745a885da1d4cfb989f225c6926a6a4e33a6c19bb14b919a8a763943b69354a01a8e075d9c77dd8f890ad43a3d0d7bfdb174ba9353fcc5a7341';
 const P_TOKEN_DIGEST = 'f3ee86e900e3b7392084927bbf900e0de50f754c46cc0727ecb56c82f700025baea1259fff0d3391fdaa53d811aeed1fa24dc586460f6a3268d1f8a72638921c';
 const PRE_VERDICT_DIGEST = 'a4452705a497fbd36d264192a2bb3cf28927c0648a879393504d6e8a9ad8f71fd1902544e9066fa13d330b65df1b3e370ce5840a53fdcc94915c4f43600b2520';
@@ -279,25 +293,59 @@ check('A4 surface is byte-identical and every L offset slices to its token', () 
   return exact + ' of ' + total + ' L tokens slice back to themselves';
 });
 
-// --- A5: skipped is not passed ----------------------------------------
-check('A5 M skipped is ran:false, no pass key, no artifact entry', () => {
-  const r = runPrefilter(BRIEF_TEXT, BRIEF_CTX);
+// --- A5′: skipped is not passed, proved by a scratch config (A2 §2) ----
+// A5 asserted this while M shipped 'off'. A1 turned M on, so the property is reached the
+// only other way it can be reached: a copy of src/ and config/ in a temp dir whose
+// m_gate.json says skip. The shipped config is never written, and it is read back after the
+// check so the check cannot pass by changing it.
+function skippedIsNotPassed(r) {
   assert(r.artifact && r.artifact.stages, 'no artifact to inspect');
-  assert(!own(r.artifact.stages, 'M'), 'artifact has an M entry while M is off');
   const m = r.stages.M;
   assert(m && typeof m === 'object', 'no stages.M');
-  assert(!own(m, 'pass'), 'stages.M still has a pass key: ' + JSON.stringify(m.pass));
   assert(m.ran === false, 'stages.M.ran is ' + JSON.stringify(m.ran));
+  assert(!own(m, 'pass'), 'stages.M carries a pass key: ' + JSON.stringify(m.pass));
   assert(m.mode === 'off', 'stages.M.mode is ' + JSON.stringify(m.mode));
-  return 'stages.M=' + JSON.stringify(m);
+  assert(m.reason === 'mode_skip:config/m_gate.json', 'stages.M.reason is ' + JSON.stringify(m.reason));
+  assert(!own(r.artifact.stages, 'M'), 'artifact has an M entry while the config says skip');
+  return m;
+}
+
+function scratchSkip() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ghost9-belt-'));
+  fs.cpSync(path.join(ROOT, 'src'), path.join(tmp, 'src'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'config'), path.join(tmp, 'config'), { recursive: true });
+  const cp = path.join(tmp, 'config', 'm_gate.json');
+  const cc = JSON.parse(fs.readFileSync(cp, 'utf8'));
+  cc.mode = 'skip';
+  delete cc.enforcement;
+  fs.writeFileSync(cp, JSON.stringify(cc, null, 2) + '\n');
+  const nm = path.join(ROOT, 'node_modules');
+  if (fs.existsSync(nm)) fs.symlinkSync(nm, path.join(tmp, 'node_modules'), 'dir');
+  return { mod: require(path.join(tmp, 'src', 'prefilter.js')), tmp };
+}
+
+check('A5′ skipped is still not passed: a scratch config says skip, the shipped one stays run', () => {
+  const s = scratchSkip();
+  try {
+    const r = s.mod.runPrefilter(BRIEF_TEXT, BRIEF_CTX);
+    assert(s.mod.DEFAULT_MODE.M === 'off', 'scratch DEFAULT_MODE.M is ' + JSON.stringify(s.mod.DEFAULT_MODE.M));
+    const m = skippedIsNotPassed(r);
+    const live = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'm_gate.json'), 'utf8'));
+    assert(live.mode === 'run', 'shipped config mode is ' + JSON.stringify(live.mode) + ', A1.2 ships run');
+    return 'scratch mode:skip -> ' + JSON.stringify(m) + '; no artifact entry; shipped config left at mode=' + live.mode;
+  } finally {
+    fs.rmSync(s.tmp, { recursive: true, force: true });
+  }
 });
 
-// --- A6: no mode constant ---------------------------------------------
-check('A6 DEFAULT_MODE deep-equals the frozen record, byte for byte', () => {
+// --- A6′: the frozen record moved with A1, and the move is named (A2 §2)
+check('A6′ DEFAULT_MODE deep-equals the record A1 establishes, and names the one it replaced', () => {
   assert(deepEqual(DEFAULT_MODE, FROZEN_MODE), 'DEFAULT_MODE moved: ' + JSON.stringify(DEFAULT_MODE));
   const got = sha3(JSON.stringify(DEFAULT_MODE));
   assert(got === MODE_SHA3, 'DEFAULT_MODE digest ' + got + ', frozen ' + MODE_SHA3);
-  return 'digest=' + got.slice(0, 16) + '…';
+  assert(sha3(JSON.stringify(FROZEN_MODE_BEFORE)) === MODE_SHA3_BEFORE, 'the superseded record no longer hashes to its own digest');
+  assert(!deepEqual(DEFAULT_MODE, FROZEN_MODE_BEFORE), 'DEFAULT_MODE still equals the superseded record; A1 has not taken effect');
+  return 'digest=' + got.slice(0, 16) + '… (was ' + MODE_SHA3_BEFORE.slice(0, 16) + '…, M off -> ' + DEFAULT_MODE.M + ')';
 });
 
 // --- A7: no stale reason ----------------------------------------------
@@ -420,6 +468,24 @@ negative('NC3 L\'s reading under P\'s lens must be rejected by P1.1', () => {
   assert(rejected === ROWS.length, 'P1.1 rejected only ' + rejected + ' of ' + ROWS.length + ' misattributed rows');
   return 'P1 accepted ' + p1accepted + '/' + ROWS.length + ' (the hole); P1.1 rejected ' + rejected + '/' + ROWS.length +
     '; row ' + first.row + ' published span ' + JSON.stringify(first.publishedSpan) + ' vs recomputed ' + JSON.stringify(first.recomputedSpan);
+});
+
+// A2 §3: A5′ must be shown failing when the scratch config is not applied.
+negative('NC5 A5′ without the scratch config must fail: M runs, so skipped is false', () => {
+  const r = runPrefilter(BRIEF_TEXT, BRIEF_CTX);
+  let failed = null;
+  try { skippedIsNotPassed(r); } catch (e) { failed = String(e.message || e); }
+  assert(failed, 'the skip assertion passed while M runs; it cannot fail');
+  return 'live run (M ' + JSON.stringify(DEFAULT_MODE.M) + ') rejected at: ' + failed;
+});
+
+// A2 §3: A6′ must be shown failing against the old frozen value.
+negative('NC6 the superseded record (M off) must be rejected by A6′', () => {
+  assert(deepEqual(FROZEN_MODE_BEFORE, { ...FROZEN_MODE, M: 'off' }), 'the superseded record is not the frozen one with M off');
+  assert(!deepEqual(FROZEN_MODE_BEFORE, DEFAULT_MODE), 'A6′ would accept the superseded record');
+  assert(sha3(JSON.stringify(FROZEN_MODE_BEFORE)) === MODE_SHA3_BEFORE, 'the superseded record no longer hashes to its recorded digest');
+  assert(MODE_SHA3_BEFORE !== MODE_SHA3, 'the two frozen digests are the same; the move is not named');
+  return 'M off (' + MODE_SHA3_BEFORE.slice(0, 16) + '…) rejected; M ' + DEFAULT_MODE.M + ' (' + MODE_SHA3.slice(0, 16) + '…) accepted';
 });
 
 // --- guard: the whole brief -------------------------------------------
