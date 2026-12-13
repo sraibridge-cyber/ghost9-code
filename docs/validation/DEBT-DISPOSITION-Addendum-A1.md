@@ -8,7 +8,7 @@ The count does not change: rows 2 and 9 were already routed WIRE. What changes i
 
 ## A1.1 — Row 2, auth: on both doors
 
-`BRIEF-017-the-door.md`, issued 2026-12-13, sha3-512 `35c538b0…`.
+`BRIEF-017-the-door.md`, issued 2026-12-13, sha3-512 `d77c5cab…`.
 
 The defect that kept the door open is named and it is small: `auth.js:12` builds the token secret from `crypto.randomBytes(32)` in every process, so a token issued by the face cannot be verified at the kernel. The module was complete and unusable at the same time, and the response was to leave it unconstructed. That is the failure the owner named. One secret on disk fixes it.
 
