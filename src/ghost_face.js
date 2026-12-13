@@ -22,6 +22,7 @@ const T       = require('./tesseract');
 const { classifyTier, VoidSpace } = require('./taotie');
 const { SpatialWeb }              = require('./spatial_web');
 const { runPrefilterAsync, DEFAULT_MODE } = require('./prefilter');
+const { project } = require('./artifact');
 const { screenOf, isServed, screenCounts } = require('./screen');
 const { Readable } = require('stream');
 
@@ -122,7 +123,7 @@ function log(msg) {
 
 // Safety net: a blocked sentence is held, never silently dropped. Held items stay in state.quarantine
 // until they are released or superseded. Nothing is deleted.
-function holdItem(state, text, ts, disposition, stage, gate) {
+function holdItem(state, text, ts, disposition, stage, gate, opts = {}) {
   state.quarantine = state.quarantine || [];
   const id = crypto.createHash('sha3-512').update(`${text}|${ts}|${state.quarantine.length}`).digest('hex').slice(0, 16);
   const item = {
@@ -131,6 +132,10 @@ function holdItem(state, text, ts, disposition, stage, gate) {
     reason: stage ? stage.reason : null, model: stage ? stage.model : null,
     gate: gate || null,
   };
+  // The held item names the seal of the run that held it, so a reader does not have to re-run
+  // the gates to know which one decided (BRIEF 016 §1). An override has no seal.
+  if (opts.seal !== undefined && opts.seal !== null) item.seal = opts.seal;
+  if (opts.override === true) item.override = true;
   state.quarantine.push(item);
   return item;
 }
@@ -254,8 +259,11 @@ const routes = {
 
     const override = req.internalOpts && req.internalOpts.override === true;   // set only by /quarantine/release, after a human decision
     const pre = override
-      ? { pass: true, blockedBy: null, reason: null, stages: { override: true } }
+      ? { pass: true, blockedBy: null, reason: null, stages: { override: true }, artifact: null }
       : await runPrefilterAsync(text, state.nodes.slice(-5).map(n => n.content), DEFAULT_MODE);
+    // One shape, built in one place (src/artifact.js): what each stage read and its hash.
+    // The response carries the projection; the node keeps the whole artifact.
+    const provenance = project(override ? null : pre.artifact, override ? { override: true, surface: text } : pre);
     const qcRan = !!(pre.stages && pre.stages.QC && pre.stages.QC.reason === 'ok');
     const screen = override ? 'released' : (qcRan ? 'passed' : 'pending');
     // Store, don't propagate. A sync-gate or classifier block is held, never admitted to the node list.
@@ -264,19 +272,20 @@ const routes = {
       const disposition = pre.blockedBy === 'QC'
         ? (pre.reason === 'classifier_unavailable' ? 'classifier_unavailable' : 'quarantined')
         : `gate_${pre.blockedBy}`;
-      const item = holdItem(state, text, ts, disposition, pre.stages[pre.blockedBy], pre.blockedBy);
+      const item = holdItem(state, text, ts, disposition, pre.stages[pre.blockedBy], pre.blockedBy, { seal: provenance.seal, override });
       saveState(state);
       log(`HELD ${disposition} id=${item.id}`);
       return json(res, {
         admitted: false, layer: 0, held: true, disposition, id: item.id,
-        gate: pre.blockedBy, reason: pre.reason, elapsed_ms: parseFloat((performance.now() - t0).toFixed(3))
+        gate: pre.blockedBy, reason: pre.reason, provenance,
+        elapsed_ms: parseFloat((performance.now() - t0).toFixed(3))
       });
     }
     if (!pre.pass) {
       log(`PREFILTER BLOCK gate=${pre.blockedBy} reason=${pre.reason} id=${textId(text)}`);
       return json(res, {
         admitted: false, layer: 0, gate: pre.blockedBy, reason: pre.reason,
-        prefilter: pre.stages, elapsed_ms: parseFloat((performance.now() - t0).toFixed(3))
+        provenance, elapsed_ms: parseFloat((performance.now() - t0).toFixed(3))
       });
     }
 
@@ -292,6 +301,7 @@ const routes = {
 
     const sep = runSeparation(cc, text, ts);
     sep.node.screen = screen;
+    sep.node.artifact = pre.artifact;   // the full record, tokens and offsets included
     state.nodes.push(sep.node);
     state.n = state.nodes.length;
     sep.node.id = `${sep.node.hash}_${state.n - 1}`;
@@ -322,7 +332,7 @@ const routes = {
     log(`ADMIT tier=${sep.tier} vertex=${sep.vertex} μ=${cc.mu.toFixed(6)} n=${state.n} edges_added=${webResult.edgesAdded} (${elapsed}ms)`);
 
     return json(res, {
-      admitted: true, layer: 2, prefilter: 'pass', screen, tier: sep.tier, vertex: sep.vertex,
+      admitted: true, layer: 2, provenance, screen, tier: sep.tier, vertex: sep.vertex,
       mu: cc.mu, hash: sep.hash, hash_preview: sep.hash.slice(0, 32) + '…',
       n: state.n, merkle_root: state.merkle_root ? state.merkle_root.slice(0, 32) + '…' : null,
       whitlock: cc.whitlock,

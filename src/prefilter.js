@@ -50,9 +50,15 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
   let blockedBy = null;
   let reason = null;
 
+  // A stage that runs leaves a part in the artifact, and the part carries the mode and the
+  // reason that decided it (BRIEF 016 §2). The verdict is returned as it always was; the part
+  // is built after the verdict exists, so the reason in the record is the reason in the verdict.
   const run = (gate, fn) => {
-    const verdict = fn();
+    const out = fn();
+    const verdict = out && out.verdict ? out.verdict : out;
+    const part = out && out.part ? out.part : null;
     stages[gate] = { mode: mode[gate], ...verdict };
+    if (part) addStage(art, gate, { mode: mode[gate], reason: verdict.reason, ...part });
     if (!verdict.pass && mode[gate] === 'block' && blockedBy === null) {
       blockedBy = gate;
       reason = verdict.reason;
@@ -62,14 +68,18 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
 
   run('L', () => {
     const r = scanLexical(text);
-    addStage(art, 'L', { tokens: r.tokens, offsets: r.offsets, tokenizer: 'lexical/[a-z]+', unknown: r.unknown });
-    return { pass: r.pass, reason: r.reason, unknown: r.unknown.slice(0, 20) };
+    return {
+      verdict: { pass: r.pass, reason: r.reason, unknown: r.unknown.slice(0, 20) },
+      part: { tokens: r.tokens, offsets: r.offsets, tokenizer: 'lexical/[a-z]+', unknown: r.unknown },
+    };
   });
 
   run('S', () => {
     const r = gateSyntactical(text);
-    addStage(art, 'S', { structure: r.details, defect: r.violations[0] || null, violations: r.violations, tokenizer: 'syntactic/cc_features.tagSentences' });
-    return { pass: r.passed, reason: r.passed ? 'ok' : 'syntactic_violation', violations: r.violations };
+    return {
+      verdict: { pass: r.passed, reason: r.passed ? 'ok' : 'syntactic_violation', violations: r.violations },
+      part: { structure: r.details, defect: r.violations[0] || null, violations: r.violations, tokenizer: 'syntactic/cc_features.tagSentences' },
+    };
   });
 
   if (mode.M === MGATE_MODES.skip) {
@@ -79,22 +89,29 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
   } else {
     run('M', () => {
       const r = gateSemantic(text);
-      // A stage that ran is in the artifact: ran === (hash in artifact.stages) must hold for
+      // A stage that ran is in the artifact: ran === (a part in artifact.stages) must hold for
       // every stage, whether the config says run or skip (BRIEF 016 §1).
-      addStage(art, 'M', { examined: r.examined, not_examined: r.not_examined, violations: r.violations, tokenizer: 'semantic/cc_features.tagSentences' });
-      return { pass: r.passed, reason: r.passed ? 'ok' : 'semantic_violation', violations: r.violations, examined: r.examined, not_examined: r.not_examined };
+      return {
+        verdict: { pass: r.passed, reason: r.passed ? 'ok' : 'semantic_violation', violations: r.violations, examined: r.examined, not_examined: r.not_examined },
+        part: { examined: r.examined, not_examined: r.not_examined, violations: r.violations, tokenizer: 'semantic/cc_features.tagSentences' },
+      };
     });
   }
 
   run('P', () => {
     const r = gatePragmatic(text, context, art);
-    addStage(art, 'P', { tokens: r.details.tokens, origins: r.details.origins, tokenizer: 'pragmatic/whitespace+CONTRACTIONS', violations: r.violations, contextModel: r.contextModel });
-    return { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations, contextModel: r.contextModel, tokens: r.details.tokens };
+    return {
+      verdict: { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations, contextModel: r.contextModel, tokens: r.details.tokens },
+      part: { tokens: r.details.tokens, origins: r.details.origins, tokenizer: 'pragmatic/whitespace+CONTRACTIONS', violations: r.violations, contextModel: r.contextModel },
+    };
   });
 
   run('Q', () => {
     const r = gateQuarantine(text);
-    return { pass: r.passed, reason: r.passed ? 'ok' : `quarantine_${r.action}`, action: r.action, violations: r.violations };
+    return {
+      verdict: { pass: r.passed, reason: r.passed ? 'ok' : `quarantine_${r.action}`, action: r.action, violations: r.violations },
+      part: { action: r.action, violations: r.violations },
+    };
   });
 
   seal(art);
@@ -143,12 +160,22 @@ async function runQcStage(text, context = [], mode = DEFAULT_MODE, clf = {}) {
   }
   stage.elapsed_ms = parseFloat((performance.now() - t0).toFixed(3));
   pre.stages.QC = stage;
+  attach(pre.artifact, 'QC', stage, { score: nn(stage.score), threshold: nn(stage.threshold), flagged: nn(stage.flagged), model: nn(stage.model) });
   if (!stage.pass) {
     pre.pass = false;
     pre.blockedBy = 'QC';
     pre.reason = stage.reason;
   }
   return pre;
+}
+
+// A stage that runs after the first seal still leaves a part; the seal is taken again at the
+// end of runPrefilterAsync, so it covers every stage that ran (BRIEF 016 §2). Values are
+// coalesced to null so the canonical form of a part never contains `undefined`.
+const nn = v => (v === undefined ? null : v);
+function attach(art, gate, stage, extra) {
+  if (!art) return;
+  addStage(art, gate, { mode: nn(stage.mode), reason: nn(stage.reason), ...(extra || {}) });
 }
 
 // M2 cross-check stage (semantic cohesion, gate_cohesion.js). Async because it runs ONNX.
@@ -172,6 +199,10 @@ async function runM2Stage(pre, text, mode, m2 = {}) {
     pre.stages.M2 = { mode: m2Mode, pass: true, reason: 'm2_error', verdict: 'unmeasured', blocks: false, error: String(e.message || e), score: null, flagged: null };
   }
   pre.stages.M2.elapsed_ms = parseFloat((performance.now() - t0).toFixed(3));
+  attach(pre.artifact, 'M2', pre.stages.M2, {
+    verdict: nn(pre.stages.M2.verdict), score: nn(pre.stages.M2.score),
+    threshold: nn(pre.stages.M2.threshold), units: nn(pre.stages.M2.units), config_hash: nn(pre.stages.M2.config_hash),
+  });
 }
 
 // Full async pipeline: sync gates, then the classifier (QC), then the advisory LM, HV and M2 stages.
@@ -180,6 +211,8 @@ async function runPrefilterAsync(text, context = [], mode = DEFAULT_MODE, clf = 
   await runLmStage(pre, text, mode, clf);
   await runHvStage(pre, text, mode, clf);
   await runM2Stage(pre, text, mode, clf.m2 || {});
+  // Every stage that ran is in the artifact, so the seal must cover them all.
+  if (pre.artifact) seal(pre.artifact);
   return pre;
 }
 
@@ -195,11 +228,13 @@ async function runHvStage(pre, text, mode, hv = {}) {
   const score = pre.stages.QC ? pre.stages.QC.score : null;
   if (score === null || score === undefined) {
     pre.stages.HV = { mode: hvMode, pass: true, reason: 'classifier_unavailable', margin: null, flagged: null };
+    attach(pre.artifact, 'HV', pre.stages.HV, { score: null, margin: null, flagged: null });
     return;
   }
   const r = await (hv.margin || hvMargin)(text, hv.opts || {});
   if (!r.ok) {
     pre.stages.HV = { mode: hvMode, pass: true, reason: 'hv_unavailable', error: r.error, margin: null, flagged: null };
+    attach(pre.artifact, 'HV', pre.stages.HV, { score: nn(score), margin: null, flagged: null });
     return;
   }
   const margin = r.margins[0];
@@ -208,6 +243,7 @@ async function runHvStage(pre, text, mode, hv = {}) {
     mode: hvMode, pass: true, reason: flagged ? 'advisory_flag' : 'ok',
     score, margin, flagged, t_clf: HVCFG.t_clf, t_margin: HVCFG.t_margin,
   };
+  attach(pre.artifact, 'HV', pre.stages.HV, { score, margin, flagged });
 }
 
 // Perplexity stage (option C). Advisory only: it reports and never changes pre.pass in this build.
@@ -221,11 +257,13 @@ async function runLmStage(pre, text, mode, lm = {}) {
   const r = await (lm.nll || postNll)([text], lm.opts || {});
   if (!r.ok) {
     pre.stages.LM = { mode: lmMode, pass: true, reason: 'lm_unavailable', error: r.error, nll: null, threshold: LMCFG.threshold, flagged: null };
+    attach(pre.artifact, 'LM', pre.stages.LM, { nll: null, threshold: LMCFG.threshold, flagged: null });
     return;
   }
   const v = r.values[0];
   const flagged = v !== null && v >= LMCFG.threshold;
   pre.stages.LM = { mode: lmMode, pass: true, reason: flagged ? 'advisory_flag' : 'ok', nll: v, threshold: LMCFG.threshold, flagged, model: r.model };
+  attach(pre.artifact, 'LM', pre.stages.LM, { nll: nn(v), threshold: LMCFG.threshold, flagged, model: nn(r.model) });
 }
 
 module.exports = { runPrefilter, runPrefilterAsync, runM2Stage, DEFAULT_MODE, ORDER };
