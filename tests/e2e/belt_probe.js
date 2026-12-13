@@ -6,9 +6,13 @@
 // Corrected to Addendum A2 (7f640c5): provenance replaces identity,
 // rule P1 replaces `stages.P.tokens === stages.L.tokens`.
 // Extended by Addendum A3 (4cea151): P1.1 recomputes both readings from the
-// recorded surface (the lens is never trusted), P1.2 asks whether the spans
-// partition the surface, and NC3 feeds the defect P1 cannot see — L's reading
-// published under P's lens.
+// recorded surface (the lens is never trusted), and NC3 feeds the defect P1
+// cannot see — L's reading published under P's lens.
+// Amended by Addendum A4 (d1beb6e): the strict partition P1.2 is withdrawn and
+// P1.2′ replaces it. Tokens are grouped into maximal runs of one origin; a run
+// of k>1 must equal CONTRACTIONS[u] exactly, in order and in count. Between
+// groups nothing but non-alphanumerics. NC4 feeds a shared span the map does
+// not explain.
 //
 //   node tests/e2e/belt_probe.js
 //
@@ -121,20 +125,42 @@ function lexicalReading(surface) {
   return { tokens, offsets };
 }
 
-// --- A3.3 P1.2: spans are a forward partition of the surface. Literal reading:
-// for every i, origins[i][0] >= origins[i-1][1], and no letter or digit lies
-// between the two spans. Applied to P's origins, which is the field the clause
-// names. L's offsets may not be tested this way: L's lens skips digits by design.
-function p12(origins, surface) {
+// --- A4.2 P1.2′: span groups. A shared span is evidence, not an exception.
+// Group the tokens into maximal runs of identical origins. A run of one is
+// covered by P1 alone. A run of k>1 passes only if the unit's CONTRACTIONS
+// entry exists, equals the run element for element, and has length k. Between
+// groups: forward, and nothing but non-alphanumerics in the gap. Applied to
+// P's origins, the field the clause names. L is exempt: L's lens skips digits.
+function p12prime(tokens, origins, surface) {
   const bad = [];
-  for (let i = 1; i < origins.length; i++) {
-    const a = origins[i - 1];
-    const b = origins[i];
-    if (!Array.isArray(b) || !Array.isArray(a) || b[0] < a[1]) { bad.push({ i, prev: a, cur: b, reason: 'not forward' }); continue; }
-    const between = surface.slice(a[1], b[0]);
-    if (/[A-Za-z0-9]/.test(between)) bad.push({ i, between, reason: 'letter or digit between spans' });
+  let multi = 0;
+  let i = 0;
+  while (i < tokens.length) {
+    const o = origins && origins[i];
+    let j = i + 1;
+    while (j < tokens.length && origins[j] && o && origins[j][0] === o[0] && origins[j][1] === o[1]) j++;
+    if (!o || !Array.isArray(o) || typeof o[0] !== 'number' || typeof o[1] !== 'number' || o[1] <= o[0]) {
+      bad.push({ i, token: tokens[i], reason: 'no origin' });
+      i = j;
+      continue;
+    }
+    const k = j - i;
+    if (k > 1) {
+      multi++;
+      const u = surface.slice(o[0], o[1]).toLowerCase().replace(/[.,;:!?]/g, '');
+      const group = tokens.slice(i, j);
+      const exp = CONTRACTIONS[u];
+      if (!exp) bad.push({ i, unit: u, group, reason: 'shared span with no CONTRACTIONS entry' });
+      else if (k !== exp.length) bad.push({ i, unit: u, group, expect: exp, reason: 'wrong token count' });
+      else if (!deepEqual(group, exp)) bad.push({ i, unit: u, group, expect: exp, reason: 'group is not the expansion' });
+    }
+    if (j < tokens.length && origins[j]) {
+      if (origins[j][0] < o[1]) bad.push({ i: j, prev: o, cur: origins[j], reason: 'not forward' });
+      else if (/[A-Za-z0-9]/.test(surface.slice(o[1], origins[j][0]))) bad.push({ i: j, between: surface.slice(o[1], origins[j][0]), reason: 'letter or digit between groups' });
+    }
+    i = j;
   }
-  return { ok: bad.length === 0, bad };
+  return { ok: bad.length === 0, bad, multi };
 }
 
 function verdictOf(result) {
@@ -182,11 +208,11 @@ check('A2 L tokens travel and equal the unchanged lexical lens (441 rows)', () =
 });
 
 // --- A3: provenance, not identity (rule P1, then P1.1 and P1.2) ---------
-check('A3 provenance: P1, P1.1 recomputation, P1.2 forward partition (441 rows)', () => {
+check('A3 provenance: P1, P1.1 recomputation, P1.2′ span groups (441 rows)', () => {
   let p1checked = 0; let p1bad = 0; const p1samples = [];
   let identity = 0;
   let p11rows = 0; let p11tokens = 0; const p11samples = [];
-  let p12bad = 0; const p12rows = new Set(); const p12samples = [];
+  let p12bad = 0; let p12multi = 0; let p12multiRows = 0; let p12gaps = 0; const p12rows = new Set(); const p12samples = [];
   for (const text of ROWS) {
     const r = runPrefilter(text, []);
     const a = r.artifact;
@@ -212,16 +238,22 @@ check('A3 provenance: P1, P1.1 recomputation, P1.2 forward partition (441 rows)'
       p11samples.push('row ' + p11rows + ' same=' + same + ' fresh=' + fresh + '\n      L stage=' + JSON.stringify(a.stages.L.tokens) + '\n      L fresh=' + JSON.stringify(fl.tokens) + '\n      P stage=' + JSON.stringify(a.stages.P.tokens) + '\n      P fresh=' + JSON.stringify(fp.tokens));
     }
     p11tokens += fp.tokens.length;
-    // P1.2: spans are a forward partition, with no letter or digit between them.
-    const g = p12(a.stages.P.origins, a.surface);
+    // P1.2′: a shared span is a claim the map must explain.
+    const g = p12prime(a.stages.P.tokens, a.stages.P.origins, a.surface);
+    p12multi += g.multi;
+    if (g.multi > 0) p12multiRows++;
+    p12gaps += g.bad.filter(b => b.reason === 'letter or digit between groups' || b.reason === 'not forward').length;
     if (!g.ok) { p12bad += g.bad.length; p12rows.add(text); if (p12samples.length < 3) p12samples.push(JSON.stringify(g.bad[0]) + ' in ' + JSON.stringify(text)); }
   }
   const summary = 'P1 ' + (p1checked - p1bad) + '/' + p1checked + ' tokens; P1.1 ' + p11rows + '/' + ROWS.length +
-    ' rows (' + p11tokens + ' P tokens recomputed); P1.2 ' + (p12bad === 0 ? 'ok' : p12bad + ' violations on ' + p12rows.size + ' rows');
+    ' rows (' + p11tokens + ' P tokens recomputed); P1.2′ ' + p12multi + ' multi-token groups on ' + p12multiRows +
+    ' rows, ' + (p12bad === 0 ? 'all explained' : p12bad + ' violations on ' + p12rows.size + ' rows') + ', ' + p12gaps + ' letter-or-digit gaps';
   if (p1bad || p11rows !== ROWS.length || p12bad) {
     throw new Error(summary + '\n    ' + p1samples.concat(p11samples, p12samples).join('\n    '));
   }
   assert(p1checked === 8085, 'checked ' + p1checked + ' P tokens, frozen record is 8085');
+  assert(p12multi === 24 && p12multiRows === 22, 'P1.2′ found ' + p12multi + ' groups on ' + p12multiRows + ' rows; A4.2 records 24 on 22');
+  assert(p12gaps === 0, p12gaps + ' groups are separated by a letter or a digit');
   assert(identity === ROWS.length, identity + ' of ' + ROWS.length + ' rows keep stages.P.tokens === stages.P.details.tokens');
   return summary + '; identity holds on ' + identity + ' of ' + ROWS.length + ' rows';
 });
@@ -306,7 +338,6 @@ check('A8 two runs are byte-identical and verify() catches tampering', () => {
 });
 
 // --- negative controls: rule P1 must be able to fail ------------------
-// Printed, not counted: these are the red half of A3 (AGENTS.md R12.1).
 const NEGATIVE = [];
 
 function negative(name, fn) {
@@ -318,6 +349,34 @@ function negative(name, fn) {
   }
 }
 
+// --- A4.4 NC4: sharing is not a blanket permission --------------------
+negative('NC4 two tokens of a non-contraction unit sharing one span must be rejected by P1.2′', () => {
+  const surface = ROWS[0];
+  const a = runPrefilter(surface, []).artifact;
+  const span = a.stages.L.offsets[a.stages.L.offsets.length - 1];
+  const u = surface.slice(span[0], span[1]).toLowerCase();
+  assert(!CONTRACTIONS[u], 'the chosen unit is a contraction: ' + JSON.stringify(u));
+  // A4.4's literal pair is already rejected by P1, so it does not isolate P1.2′.
+  const literal = p1(['the', 'city'], [span, span], surface);
+  assert(!literal.ok, 'P1 accepted the literal pair the/city on one span');
+  // The isolating form: the unit published twice. P1 accepts it; P1.2′ must not.
+  const tokens = [u, u];
+  const origins = [span, span];
+  const p1v = p1(tokens, origins, surface);
+  assert(p1v.ok, 'P1 already rejects the isolating pair, so it does not test P1.2′: ' + JSON.stringify(p1v.bad[0]));
+  const v = p12prime(tokens, origins, surface);
+  assert(!v.ok, 'P1.2′ accepted two tokens of a non-contraction unit sharing one span');
+  // A group of the wrong count is rejected too: he/is/is where the map says he/is.
+  const group = ['he', 'is', 'is'];
+  const gspan = [57, 61];
+  const gv = p12prime(group, [gspan, gspan, gspan], ROWS[190]);
+  assert(!gv.ok, 'P1.2′ accepted a three-token group where the map names two');
+  return 'row 0 span ' + JSON.stringify(span) + ' u=' + JSON.stringify(u) + ' (CONTRACTIONS[u] undefined): ' +
+    'P1 accepted ' + JSON.stringify(tokens) + ', P1.2′ rejected at ' + JSON.stringify(v.bad[0]) +
+    '; he/is/is rejected at ' + JSON.stringify(gv.bad[0]);
+});
+
+// Printed, not counted: these are the red half of A3 and A4 (AGENTS.md R12.1).
 negative('NC1 P handed L\'s array must fail P1 at the first contraction', () => {
   assert(ART, 'no artifact to take L\'s array from');
   const text = "They're here.";
