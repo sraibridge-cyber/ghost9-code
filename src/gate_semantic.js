@@ -4,7 +4,8 @@
 //   1. Contradiction: opposites coordinated by "and", "always"/"never" in one sentence, and
 //      adjacent self-contradictory pairs (square/circle). Closed lists, in the contract.
 //   2. Selectional: an inanimate subject with a verb that needs an animate agent. Animacy
-//      comes from WordNet hypernyms (src/wordnet.js), not from a word list.
+//      comes from WordNet hypernyms (src/wordnet.js), plus three closed shapes added by
+//      BRIEF 019: a pronoun or collective subject, a passive voice, and a text that reads.
 //
 // The result names what it read and what it did not:
 //   examined.contradiction  sentences scanned for a contradictory pair
@@ -46,10 +47,55 @@ const CONVENTIONAL_AGENTS = new Set([
   'bank','program','court','city','country','server','school','team','government','industry',
   'machine','process','council','family','army','club','watch','explainer','union','agency','choir',
 ]);
-const ANIMATE_PRONOUNS = new Set(['he','she','they','i','we','you','who']);
-// WordNet's first noun sense for these is a group, not a person; they are animate
-// in ordinary English. Closed and finite, like the rest of the gate's vocabulary.
-const LEXICAL_ANIMATE = new Set(['people','children','men','women','persons']);
+// --- three ordinary shapes, BRIEF 019 ---------------------------------
+// Each class is closed, appears once here, and carries the reason it exists.
+// None of them is a list of exception sentences; a shape that needs a new
+// sentence to be recognised is not one of these.
+
+// 1. Pronoun and collective subject (BRIEF 019 §3.1). A word here names people,
+//    so it is animate by definition, not by context: "everyone" is a person, and
+//    "them" refers to people. WordNet's first sense for a collective noun is a
+//    group, not a person, which is why this class is lexical and finite.
+const ANIMATE_CLASS = new Set([
+  'i','we','us','you','he','him','she','her','they','them',
+  'everyone','everybody','someone','somebody','anyone','anybody','nobody',
+  'people','person','persons','children','men','women',
+]);
+
+// 3. Conventional agent that speaks (BRIEF 019 §3.3). A text reads. Closed class
+//    of things whose function is to carry words. It is licensed only for the
+//    verbs of saying this body checks: "read" is the only one of read, say, warn,
+//    show and tell that is in ANIMATE_VERBS, so no other verb can fire on a text
+//    today. Licensing more verbs would widen the gate, which BRIEF 019 does not.
+const TEXT_AGENTS = new Set([
+  'line','page','text','script','sign','notice','label','letter','email','message',
+  'article','report','book','headline','map','chart','table',
+]);
+const TEXT_AGENT_VERBS = new Set(['read']);
+
+// 2. Passive (BRIEF 019 §3.2). Structural, with no vocabulary of its own: the
+//    surface subject of a passive is the patient, so pairing it with the verb
+//    reads the sentence backwards. The agent is the noun in the "by" phrase; when
+//    no agent is stated there is no selectional claim this body can test.
+const BE_FORMS = new Set(['be','am','is','are','was','were','been','being']);
+function passiveAt(tags, i) {
+  if (tags[i].pos === 'VBN') return true;
+  return i > 0 && BE_FORMS.has(tags[i - 1].word) && tags[i].pos === 'VBD';
+}
+function byPhraseAgent(tags, i) {
+  for (let k = i + 1; k < tags.length; k++) {
+    if (CLAUSE_BREAK.has(tags[k].word)) return -1;
+    if (tags[k].word === 'by') {
+      for (let m = k + 1; m < tags.length; m++) {
+        if (['NN', 'NNS', 'NNP', 'NNPS', 'PRP'].includes(tags[m].pos)) return m;
+        if (CLAUSE_BREAK.has(tags[m].word) || ['VBZ', 'VBD', 'VBP'].includes(tags[m].pos)) return -1;
+      }
+      return -1;
+    }
+    if (['VBZ', 'VBD', 'VBP'].includes(tags[k].pos)) return -1;
+  }
+  return -1;
+}
 const ANIMATE_ROOTS = ['organism', 'person', 'animal', 'living_thing'];
 // A finite predicate has a subject. Participles and imperatives do not, so the check
 // does not treat "time to sleep", "the reading corner" or "please walk me through" as
@@ -132,21 +178,31 @@ function selectional(tags) {
     const verb = verbLemma(tags[i].word);
     if (!verb) continue;
     positions++;
-    // Subject: nearest noun or pronoun before the verb, skipping determiners and adjectives.
-    let j = i - 1;
-    while (j >= 0 && !['NN', 'NNS', 'NNP', 'NNPS', 'PRP'].includes(tags[j].pos)) j--;
-    if (j < 0) continue;
-    // A noun in an earlier clause is not this predicate's subject ("...her schedule, so think...").
-    if (clauseBreaksBetween(tags, j + 1, i)) continue;
+    let j;
+    if (passiveAt(tags, i)) {
+      // The agent is in the "by" phrase. No agent stated: no claim to test.
+      j = byPhraseAgent(tags, i);
+      if (j < 0) continue;
+    } else {
+      // Subject: nearest noun or pronoun before the verb, skipping determiners and adjectives.
+      j = i - 1;
+      while (j >= 0 && !['NN', 'NNS', 'NNP', 'NNPS', 'PRP'].includes(tags[j].pos)) j--;
+      if (j < 0) continue;
+      // A noun in an earlier clause is not this predicate's subject ("...her schedule, so think...").
+      if (clauseBreaksBetween(tags, j + 1, i)) continue;
+    }
     const subj = tags[j].word;
     if (tags[j].pos === 'PRP') {
-      if (!ANIMATE_PRONOUNS.has(subj)) hits.push({ type: 'selectional', subject: subj, verb });
+      if (!ANIMATE_CLASS.has(subj)) hits.push({ type: 'selectional', subject: subj, verb });
       continue;
     }
     const lemma = subj.endsWith('s') && !isAnimateNoun(subj) ? subj.replace(/s$/, '') : subj;
-    if (LEXICAL_ANIMATE.has(subj) || LEXICAL_ANIMATE.has(lemma)) continue;
+    // 1. A pronoun or collective is animate by definition.
+    if (ANIMATE_CLASS.has(subj) || ANIMATE_CLASS.has(lemma)) continue;
     // The metaphor exclusion: an agent by convention is not an inanimate agent.
     if (CONVENTIONAL_AGENTS.has(subj) || CONVENTIONAL_AGENTS.has(lemma)) continue;
+    // 3. A text is allowed to speak, for the verbs of saying only.
+    if (TEXT_AGENT_VERBS.has(verb) && (TEXT_AGENTS.has(subj) || TEXT_AGENTS.has(lemma))) continue;
     if (!isAnimateNoun(lemma) && !isAnimateNoun(subj)) hits.push({ type: 'selectional', subject: subj, verb });
   }
   return { hits, positions };
