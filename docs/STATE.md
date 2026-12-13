@@ -1,8 +1,8 @@
-# State of play — rev 14
+# State of play — rev 15
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `616d6dc`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `6d71ab4`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -36,6 +36,10 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **The addenda, all on `main` at `2808683`.** `BRIEF-016-Addendum-A1.md` (2,338 B, `3f86be98…`) flips 016's M fixture to `ran:true` and its baseline to the digest 014 leaves. `DEBT-DISPOSITION-Addendum-A1.md` (3,633 B, `224466c5…`) records the ruling against rows 2 and 9; it was corrected once, from `35c538b0…` to `d77c5cab…`, because the PM's local copy of 017 still said `auth.js:11`. The bytes on `main` are the record.
 - **The layer table — the owner's instruction, 2026-12-13.** *"a multi layer tau ... must be configured per layer and CC + SS formulas both show how to fractal configure."* `docs/architecture/LAYER-TAU-v1.md` (11,874 B, sha3-512 `84d43a9b…`). A threshold belongs to a layer. The CC operator is unchanged at every level; what the table supplies per layer is the term vector, the weights and the τ, on a named scale. SS is fractal by substitution, not by new algebra: `SS₁ = SS₀ ∧ R₁ ∧ G₁`, so the parent's C is the child's SS. Measured inventory: **10 distinct stored values** (12 uses), **3 literals in `src/`**, **1 derived** (`TAU * 0.95`), **2 copies in `ui/`**, and **1 fabricated default** (`mu = 0.943` at `merkle_bonsai.js:35,119` — an R9 default, new finding).
 - **BRIEF 018 issued — the layer table, phase 1.** (10,438 B, sha3-512 `801a1a02…`). Phase 1 changes no behaviour: it writes the table that describes what is, with a resolver that has no default and no cross-scale comparator, plus a scan that is red today by design. `src/` gains one module, 36 → 37, and the census must declare it.
+- **The owner's reminder, same day: only the threshold is empirical.** *"threshold is the only variable determined empirically, while all other variables of the formula are populated by the system or the lead."* `docs/architecture/LAYER-TAU-v1-Addendum-A1.md` (4,969 B, sha3-512 `4bd76937…`) gives every field a class: **empirical** (the operating `tau`, and nothing else), **system** (every term, with its producer and population rule), **lead** (every weight, every floor, every target, with a date and a rationale and no dataset). **Exactly one field per layer may be fitted**, and the loader refuses a record with zero or two.
+- **It also splits the two numbers that have been called τ.** `tau` is fitted and used to judge; `target` is the lead's bar and judges nothing. `0.9430` is the first; `0.9995` in WT-11 and K7.3 is the second. Y11 is now a labelling question, not a conflict: the code keeps the fitted value, the papers keep the target, and neither is compared to the other.
+- **What it makes legible about v4:** its τ was fitted, as it should be, and the term vector under it has no signal (AUC 0.500). A threshold cannot rescue a term vector. One finding replaces three arguments.
+- **`BRIEF-018-Addendum-A1.md`** (3,569 B, sha3-512 `6b570673…`) carries it into the brief: three assertions, three controls (a fitted weight, a dataset-less `tau`, a target used as a boundary), and two forced records — the eight CC weights as `lead / unrecorded`, and `0.9995` as a `target` rather than a tier boundary.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
 - **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, and no layer table (10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`).
@@ -71,7 +75,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | **M1 — BRIEF 015, the system audit** | **accepted `6ba2678`** | 36 modules, 37 rows, 17 WIRED, 20 ORPHAN; all seven clauses pass; both controls rejected; `src/` byte-identical to `d289ec5`; digest `a4452705…` unchanged. Read, not re-run, by the PM. |
 | **D2 — BRIEF 016, entry provenance** | **issued `2b3367e`, after D1** | 12,878 B, sha3-512 `cb9137d6…`; Addendum A1 `3f86be98…`. One `provenance` shape on all three paths; `ran === (hash !== null)`; the literal `prefilter: 'pass'` deleted. A9: verdicts must not move — against the digest 014 leaves.
 | **D3 — BRIEF 017, the door** | **issued `2808683`, after D2** | 9,633 B, sha3-512 `d77c5cab…`. Auth on both doors, one secret on disk, loopback by default, no test exemption. |
-| **L1 — BRIEF 018, the layer table, phase 1** | **issued `616d6dc`, after D3** | 10,438 B, sha3-512 `801a1a02…`. One threshold per layer, configured once; resolver with no default and no cross-scale compare; scan red today. Phase 1 changes no behaviour. |
+| **L1 — BRIEF 018, the layer table, phase 1** | **issued `616d6dc` + A1 `6d71ab4`, after D3** | 10,438 B, sha3-512 `801a1a02…`; Addendum A1 3,569 B `6b570673…`. One threshold per layer, configured once; one fitted field per layer; resolver with no default and no cross-scale compare; scan red today. Phase 1 changes no behaviour. |
 | **D4–D7 — advisory suppression, the retire, SS, the census re-run** | queued in `DEBT_DISPOSITION` §7 | One job per session. The 400 labels start after D7. |
 | **M2 — merge `fix/q-scope`** | after M1 | 2 commits, C2b; touches `gate_quarantine.js` and adds a probe and a doc. Conflict-free against `main` today. Verdicts will move here; they must move for this reason alone, and the audit is re-run after it. |
 | **M3 — merge `audit/cc-v4-calibration`** | after M2 | One commit: an audit script and a validation document, no `src/`. Decide once whether tooling lives on `main` or in `archive/`. |
@@ -111,7 +115,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 1. **D1 — run BRIEF 014 with its Addendum A1** (`7890084` + `2642199`): one body for M, the mode from config as `run`, `enforcement: block`, the WordNet body archived, 100 fixtures in all, red first. Every row M flags is printed and hand-judged; a false block is fixed in the rule.
 2. **D2 — BRIEF 016** (`cb9137d6…` + `3f86be98…`) on the tree 014 leaves: the entry path publishes what it read, and A9 proves the session was additive.
 3. **D3 — BRIEF 017** (`d77c5cab…`) when 016 is accepted: the doors close, and every suite carries a token.
-4. **L1 — BRIEF 018** (`801a1a02…`) after D3: the layer table describes the ten stored values, adds no behaviour, and makes the per-layer τ a record instead of a habit. Then D4–D7, then the 400 labels.
+4. **L1 — BRIEF 018** (`801a1a02…` + `6b570673…`) after D3: the layer table describes the ten stored values, adds no behaviour, names a class for every field, and makes the per-layer τ a record instead of a habit. Then D4–D7, then the 400 labels.
 
 ## 7. Rev 7 — what changed on 2026-12-05
 
@@ -180,3 +184,12 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The measurement that made the design honest:** there is no single θ. Ten stored values, three literals in `src/`, one derived value, two copies in the browser, and one fabricated default. The first draft of this document said "eleven"; the count was wrong, and the table is what caught it.
 - **BRIEF 018 opens with a table that changes nothing.** It is a description or it is nothing. Its acceptance is that no verdict moves and no consumer changes; the module count moves 36 → 37 and must be declared in the census.
 - **The open decision did not move:** which number each layer uses is still the owner's. The table holds his answer; it does not choose one.
+
+## 15. Rev 15 — what changed on 2026-12-13
+
+- **The owner's reminder makes the table three-valued, not two.** It is not "config" against "code". It is three provenance classes: what a measurement sets, what the system populates, and what the lead decides. Before this, the design said the table supplies "terms, weights and τ" as one kind of thing, and that was wrong.
+- **The rule is enforceable and has controls.** Exactly one `empirical` field per layer, and it is the threshold. A fitted weight, a threshold with no dataset, and a target used as a boundary are each refused, each with a control that must fail first.
+- **Y11 is resolved as a labelling problem, not a numerical one.** The operating threshold is fitted; the target is chosen and judges nothing. Both get a field and a class. Nothing is deleted and nothing is compared across rulers.
+- **Two records are forced into the open:** the eight CC weights carry no author and no rationale, and are now class `lead` with `rationale: "unrecorded"`; and `0.9995` is a target, not a tier boundary.
+- **The finding about v4 stands sharper:** the only legitimate fitted variable was fitted, and the score under it has no signal. Nothing about fitting the boundary again would change that.
+- **Nothing in `src/` changed.** The table is still a design and a brief. The ten values are still where they were, and this page says so.
