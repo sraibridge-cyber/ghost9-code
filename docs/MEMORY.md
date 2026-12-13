@@ -44,9 +44,9 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 - **Other attempts at the same direction:** a fluency ceiling at `prefilter.js:209` (`nll >= threshold`, advisory); a structural ceiling at `cc_structure.js:56` (`maxObserved <= maxShare`, 0.5) — off the path, module is a DECLARED orphan; a deny list in `gate_quarantine.js` — a boolean, not a ceiling.
 - **CC v4 does not detect fabrication**: AUC `0.500` on GOOD vs FALSE, exactly chance; `1.000` against contradiction; `0.938` against injection. Its fitted τ = 0.2431 admits 3 of 4 fabricated rows.
 - **Hierarchy equivalence holds** to `1.76e-15` between nested and flat aggregation on real text.
-- **500-row reading, 2026-12-13** (`corpus_round1_500.json`, 500 rows, sha3 `f6a44086…`): M holds **4**, all false blocks (ids 62, 412, 414, 419); 496 pass; 0 rows moved; stages L,S,M,P,Q only. The A1 prediction of 20 was measured on a pre-014 tree; 4 is the current number. BRIEF 019 fixes the three shapes. False-block rate at the door: 0.8% until it does.
+- **500-row reading, 2026-12-13** (`corpus_round1_500.json`, 500 rows, sha3 `f6a44086…`): M held **4**, all false blocks (ids 62, 412, 414, 419); after BRIEF 019, **0 held of 500**. Stages L,S,M,P,Q only. The A1 prediction of 20 came from a pre-014 tree; 4 was the measured count. **014 and 019 are accepted** (`ACCEPTANCE-019-2026-12-13`).
 - **Dependencies, measured 2026-12-13.** `wordnet-db` is load-bearing: without it the lexical gate passes `0/441` where it passed `240/261` and `165/180`. `wink-pos-tagger` moves **no verdict and no `μ` on 514 rows**; it only moves a violation counter that never reaches a threshold. Ruling: WordNet admitted as pinned data with an UNKNOWN path; wink not admitted. See `DEPENDENCY-RULING-v1`.
-- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `prefilter: 'pass'` as a literal at `:325` (fixed by 016); `M: 'off'` (turned on by 014 A1); the mode flip; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
+- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows, and on the 4 rows 019 moved before the fix); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
 
 ## 5. Where things live
 
@@ -56,14 +56,14 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 | `docs/STATE.md` | live state, queue, next actions |
 | `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only |
 | `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
-| `docs/briefs/` | BRIEF 013–018 and their addenda; issued means committed with a hash in the queue |
-| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13` |
+| `docs/briefs/` | BRIEF 013–019 and their addenda; issued means committed with a hash in the queue |
+| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13`, `ACCEPTANCE-019-2026-12-13` |
 | `AGENTS.md` | the rules: R1–R18. Read §9 and §10 before writing a record |
 | `files/drive/` | the architect's four CC/SS documents, hashed |
 
 ## 6. The queue, in order
 
-D1 (014 + A1), D2 (016), D3 (017) ran — verified in `docs/validation/VERIFICATION-014-016-017-2026-12-13.md`. A2 applied at `56d7aa6`: **belt 8 of 8**. A3 measured at `4177367`: 4 false blocks of 500, so **014 is still not accepted**. Next: **BRIEF 019** (M's three shapes) → L1 (018, layer table phase 1) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
+D1 (014 + A1 + A2 + A3 + A4) and BRIEF 019 are **accepted**; D2 (016) and D3 (017) accepted. Next: **BRIEF 020** (the regression harness race — F5 in `ACCEPTANCE-019`) → L1 (018, layer table phase 1) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
 Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7); (b) name the two 441-row digests so they cannot be compared by mistake (`VERIFICATION` F1).
 
 ## 7. The traps — things that look true and are not
@@ -77,6 +77,7 @@ Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, fo
 7. **A zero from a search is a fact about the search** (R13).
 8. **A test outside the repository is not evidence.** 891 tests once "existed" only in a chat.
 9. **"Stdlib only" is not the state of the tree.** Three gates cannot load without a 35 MB npm dictionary. See `DEPENDENCY-RULING-v1`.
+10. **"Regression 19/0" is not reproducible.** The suite failed 3 of 5 back-to-back runs on a health wait, and passed 5 of 5 with 3 s between runs. A green that depends on timing is not evidence (`ACCEPTANCE-019` F5).
 
 ## 8. How to start a session
 
