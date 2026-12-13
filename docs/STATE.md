@@ -1,8 +1,8 @@
-# State of play — rev 11
+# State of play — rev 12
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `bd4529e`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `6ba2678`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -26,6 +26,9 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **What the belt guarantees.** One surface on the path; every token a stage publishes is accounted for in it (rule P1); each stage names its lens; P's lens is recomputed by the probe rather than trusted (P1.1); a span may be shared only where `CONTRACTIONS` explains the group, with the exact words and count (P1.2′); a stage publishing L's reading under P's lens is rejected (NC3); a shared span with no map, or with the wrong count, is rejected (NC4).
 - **013's papers, four corrections and one erratum.** `BRIEF-013-the-belt.md` (`1c3f884`), `A1` (`28e21e2`), `A2` (`7f640c5`), `A3` (`4cea151`), `A4` (`d1beb6e`), `A5` (`d8482de`, 2,739 B, sha3-512 `c9214657…`). A2 withdrew A1.1; A4 withdrew P1.2; A5 withdrew A4.4's example, not its rule.
 - **BRIEF 015 issued — the system audit.** `docs/briefs/BRIEF-015-system-audit.md` (`bd4529e`, 7,214 B, sha3-512 `f44f1669…`). A census of the **36 modules** in `src/`: constructed by which live path, the term of which formula supplied, and what it reads and writes. Four statuses, defined so they cannot drift: WIRED, ORPHAN, STUB, UNKNOWN. SS computed or declared uncomputable. Two controls red before the table counts.
+- **BRIEF 015 accepted — the census exists.** `docs/validation/WIRING_AUDIT_2026-12-13.md` (`6ba2678`, 15,014 B). **36 modules, 37 rows** (A7 splits M), **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN.** The PM re-fetched the branch: `src/` byte-identical to `d289ec5` in all 36 modules, 2 files in the commit, 536 lines added, NC-W1 and NC-W2 both rejected. SS is **UNKNOWN**, with the missing input named: a producer for R and G, and a line binding C to the formula.
+- **Debt closure — rev 1.** `docs/validation/DEBT_DISPOSITION_2026-12-13.md` (11,654 B, sha3-512 `bc7af9ff…`). One declared position for each of the 20 orphan rows: **7 WIRE, 3 RETIRE, 10 DECLARED**. Three more findings than BRIEF 015 listed: `prefilter: 'pass'` is a literal at `ghost_face.js:325`; `ghost_kernel.js:249` logs `127.0.0.1` while binding `0.0.0.0` at `:248`; an advisory P failure suppresses `runLmStage` and `runHvStage` on 47 of 100 labelled rows. The census gains one status, DECLARED, and a row with no position is the only failure it recognises.
+- **BRIEF 016 issued — the entry path publishes what it read.** `docs/briefs/BRIEF-016-entry-provenance.md` (12,878 B, sha3-512 `cb9137d6…`). One `provenance` shape on all three `/devour` paths and on the stored node: `surface_sha3`, `seal`, and one entry per stage with `mode`, `ran`, `reason`, `hash`, where `ran === (hash !== null)`. No self-certification field. A9 is the clause that decides whether the session was additive: the 441-row digest must not move.
 - **The belt freeze reproduces.** At `55e09e8`: `src/prefilter.js` 9,124 B sha3-512 `9cab60db…` / sha3-256 `f718c85d…`; `src/gate_lexical.js` 6,530 B `bd737915…` / `78c3f999…`; `src/gate_pragmatic.js` 10,714 B `f14f9900…` / `a883481b…`. Line counts are newline counts: 204/91/314.
 - **Post-merge hashes at `b2a7835`, and the merge changed nothing in them:** `artifact.js` 3,485 B `7b1ab35e…`, `prefilter.js` 9,813 B `a8e04e7e…`, `gate_lexical.js` 7,274 B `25fe8771…`, `gate_pragmatic.js` 11,918 B `4ef5174c…`, `belt_probe.js` 28,165 B `deb6c9bc…`.
 - **BRIEF 014 issued, not started.** `BRIEF-014-M-body.md` (`7890084`, 8,839 B, sha3 `dbd323bc…`). M's body decided: the live checks stay, the WordNet harm/cohesion body goes to `archive/superseded/2026-12-04/`, harm categories reserved for H, mode moves into `config/m_gate.json` as `skip`.
@@ -61,11 +64,13 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | Step | State | Notes |
 |---|---|---|
 | **B1 — BRIEF 013, the belt** | **accepted and merged** `d289ec5` | 8 of 8, four controls rejected, digests unmoved, four suites green on the merged tree. |
-| **M1 — BRIEF 015, the system audit** | **issued `bd4529e`, 7,214 B, sha3-512 `f44f1669…` — next** | Not a suite run. A table of the 36 modules: constructed by which live path, which term supplied, status. SS computed or declared uncomputable. NC-W1 and NC-W2 red first. No `src/` edit. |
+| **M1 — BRIEF 015, the system audit** | **accepted `6ba2678`** | 36 modules, 37 rows, 17 WIRED, 20 ORPHAN; all seven clauses pass; both controls rejected; `src/` byte-identical to `d289ec5`; digest `a4452705…` unchanged. Read, not re-run, by the PM. |
+| **D2 — BRIEF 016, entry provenance** | **issued, after D1** | 12,878 B, sha3-512 `cb9137d6…`. One `provenance` shape on all three paths; `ran === (hash !== null)`; the literal `prefilter: 'pass'` deleted. A9: verdicts must not move. |
+| **D3–D7 — the door, advisory suppression, the retire, SS, the census re-run** | queued in `DEBT_DISPOSITION` §7 | One job per session. The 400 labels start after D7. |
 | **M2 — merge `fix/q-scope`** | after M1 | 2 commits, C2b; touches `gate_quarantine.js` and adds a probe and a doc. Conflict-free against `main` today. Verdicts will move here; they must move for this reason alone, and the audit is re-run after it. |
 | **M3 — merge `audit/cc-v4-calibration`** | after M2 | One commit: an audit script and a validation document, no `src/`. Decide once whether tooling lives on `main` or in `archive/`. |
 | **M4 — archive merged branches** | after M3 | `fix/screen-contract` and `feat/p-context-model` are 0 ahead. No empty merge commits. Keep `feat/belt` as the record of the run. |
-| **B2 — BRIEF 014, M's body** | after M4 | Both touch `prefilter.js`. Ships `mode: skip`; flipping it is a separate dated decision. |
+| **B2 / D1 — BRIEF 014, M's body** | **issued `7890084`, next** | Both touch `prefilter.js`; 016 waits on it. Ships `mode: skip`; flipping it is a separate dated decision. |
 | **B3 — L** | after B2 | Offsets and evidence are in; then its **miss rate** — gibberish it accepts — and the 8 rows of digits it never reads. |
 | **B4 — S** | after B3 | 30 of 500 flagged, all eight hand-read rows well-formed. Needs hand-classified ground truth. |
 | **B5 — router** | before H | The packet, one policy table, one disposition, one audit line, no per-gate blocking. |
@@ -85,7 +90,8 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - That any working tree matches `main` — run `git rev-parse HEAD` and fetch first.
 - **Everything on `audit/cc-v4-calibration`.** Its audit script and validation document are read, not run from here.
 - **The C2b probe on `fix/q-scope`.** Reported green by the specialist; not re-run by the PM, and not yet on `main`.
-- **The system audit does not exist yet.** BRIEF 015 is issued; no table exists. Nothing on this page is an audit of the whole.
+- **The census is a position, not a judgement.** 17 WIRED means a path constructs the module and its output reaches a decision. It does not mean the decision is good. No component was scored on another's question (R10).
+- **Nothing in `src/` has changed since `d289ec5`.** Every finding above is a row, left alone. D1 is the first brief that touches the admission path.
 - **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
 - **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
@@ -95,9 +101,9 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 6. Next three actions
 
-1. **Run BRIEF 015** on `bd4529e`: entry points argued first, then the 36-row table, SS computed or declared uncomputable, NC-W1 and NC-W2 red before the table counts.
-2. **M2 — merge `fix/q-scope`**, then re-run the audit and the belt. One reason for any movement.
-3. **M3/M4 — the audit branch and the dead branches**, then BRIEF 014 on top of a tree that is one tree.
+1. **D1 — run BRIEF 014** (`7890084`) on the current `main`: one body for M, the mode from config, the WordNet body archived, 50 fixtures, red first.
+2. **D2 — BRIEF 016** (`cb9137d6…`) on the tree 014 leaves: the entry path publishes what it read, and A9 proves the session was additive.
+3. **M2/M3/M4 — the three merges**, each measured; then D3–D7 in the order `DEBT_DISPOSITION` §7 gives. The 400 labels start after D7.
 
 ## 7. Rev 7 — what changed on 2026-12-05
 
@@ -139,3 +145,12 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - The pre-registered counts, measured by the PM at `d289ec5` before the brief existed: **36** modules in `src/` (top level, no subdirectories); `system_sanity`/`systemSanity` **0 hits** outside `archive/`; `|| 'STM'` **10 in `src/`**, **3 in `ui/`**. Agreement is not evidence; disagreement is a finding.
 - The audit defines four statuses and allows a fifth answer, UNKNOWN, because a row that cannot be decided is a result and not a reason to write something that looks finished.
 - Nothing else moved. `fix/q-scope` is still M2, the audit branch M3, the dead branches M4.
+
+## 12. Rev 12 — what changed on 2026-12-13
+
+- **BRIEF 015 accepted.** The PM re-fetched `main` at `6ba2678`: two files, 536 lines added, `src/` byte-identical to `d289ec5` in all 36 modules. The counts agree with the four pre-registered figures. Agreement is not evidence; nothing disagreed.
+- **The census exposes three faults nobody had counted:** the belt artifact is built, sealed and dropped; `prefilter: 'pass'` states an admission verdict as a literal string; the kernel logs loopback while binding every interface. Each is a row in the disposition, not a repair.
+- **Debt closure — rev 1 written.** Twenty orphan rows, four declared positions: **7 WIRE, 3 RETIRE, 10 DECLARED.** The census gains DECLARED, and the program's target is stated as four measurable numbers rather than as "clean".
+- **BRIEF 016 issued** with `ran === (hash !== null)` as its invariant and A9 as its additive clause. It is the first brief that makes the entry path's readings reach the record, and it waits on 014 because both touch the same path.
+- **A tenth finding, from the disposition:** `runLmStage` and `runHvStage` return early on `!pre.pass`, so an advisory P failure — 47 of 100 labelled rows, all absent context — silently deletes the LM and HV readings for those rows. Queued as D4. It is not fixed here, and it is the reason the label run needs D4 before it starts.
+- **The order is stated, and convenience does not reorder it:** D1, D2, D3, D4, D5, D6, D7, then the 400 labels. Each is one session with its own red. A foundation built while the labels are being written is not a foundation.
