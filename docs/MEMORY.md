@@ -45,7 +45,7 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 - **CC v4 does not detect fabrication**: AUC `0.500` on GOOD vs FALSE, exactly chance; `1.000` against contradiction; `0.938` against injection. Its fitted τ = 0.2431 admits 3 of 4 fabricated rows.
 - **Hierarchy equivalence holds** to `1.76e-15` between nested and flat aggregation on real text.
 - **Dependencies, measured 2026-12-13.** `wordnet-db` is load-bearing: without it the lexical gate passes `0/441` where it passed `240/261` and `165/180`. `wink-pos-tagger` moves **no verdict and no `μ` on 514 rows**; it only moves a violation counter that never reaches a threshold. Ruling: WordNet admitted as pinned data with an UNKNOWN path; wink not admitted. See `DEPENDENCY-RULING-v1`.
-- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `prefilter: 'pass'` as a literal at `:325`; `M: 'off'`; the mode flip; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
+- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `prefilter: 'pass'` as a literal at `:325` (fixed by 016); `M: 'off'` (turned on by 014 A1); the mode flip; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
 
 ## 5. Where things live
 
@@ -56,22 +56,22 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 | `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only |
 | `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
 | `docs/briefs/` | BRIEF 013–018 and their addenda; issued means committed with a hash in the queue |
-| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit |
+| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13` |
 | `AGENTS.md` | the rules: R1–R18. Read §9 and §10 before writing a record |
 | `files/drive/` | the architect's four CC/SS documents, hashed |
 
 ## 6. The queue, in order
 
-D1 (BRIEF 014 + A1: M on) → D2 (016: entry provenance) → D3 (017: the door) → L1 (018: the layer table, phase 1) → D4–D7 → then the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
-Queued, not issued: make a missing dependency an UNKNOWN instead of a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7).
+D1 (014 + A1) ran, D2 (016) and D3 (017) ran — verified in `docs/validation/VERIFICATION-014-016-017-2026-12-13.md`. **014 is not accepted: belt 6 of 8**, and `BRIEF-014-Addendum-A2` replaces belt rows A5/A6. Next: apply A2 (belt 8/8) → L1 (018, layer table phase 1) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
+Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7); (b) name the two 441-row digests so they cannot be compared by mistake (`VERIFICATION` F1).
 
 ## 7. The traps — things that look true and are not
 
 1. **`0.9430` is not a measurement.** It is a τ used as an illustration in the architect's configuration guide, promoted to a pass boundary in code.
 2. **`mu = 0.943` is not a default, it is a vote.** Missing evidence becomes a passing number.
-3. **`prefilter: 'pass'` is a string, not a reading.**
-4. **The kernel log at `ghost_kernel.js:249` claims `127.0.0.1` while the bind at `:248` is `0.0.0.0`.**
-5. **An advisory gate can still delete evidence.** LM and HV never run when P blocks, 47 of 100 rows.
+3. **`prefilter: 'pass'` is a string, not a reading.** Removed by 016.
+4. **The kernel log at `ghost_kernel.js:249` claims `127.0.0.1` while the bind at `:248` is `0.0.0.0`.** Fixed by 017: the default is loopback and the log names the bound address.
+5. **An advisory gate can still delete evidence.** LM and HV never run when P blocks, 47 of 100 rows; still true on the 30 Q-held rows of 441.
 6. **A green suite proves nothing without a red history** (R12.1).
 7. **A zero from a search is a fact about the search** (R13).
 8. **A test outside the repository is not evidence.** 891 tests once "existed" only in a chat.
