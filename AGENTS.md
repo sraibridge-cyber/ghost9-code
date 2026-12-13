@@ -155,4 +155,22 @@ Recorded as instances of §0's class: *a claim reported outside its scope.* §0 
 
 Appended under §8. No rule above is edited.
 
+---
+
+## 11. Evidence rules, added 2026-12-13 (R19–R20)
+
+**Why it exists.** R13 stopped me claiming absence from one search. It did not stop me claiming a **law** from one observation. In one day I turned three single sightings into three confident sentences: a search that missed a line became "the tree has no ceiling"; a directory listing became "the 500-row set does not exist"; and one 3-of-5 run on a busy machine became the first acceptance criterion of BRIEF 020, which then did not reproduce for either agent. Each time another party looked twice and the sentence fell over. Each time I had already built something on it.
+
+**R19 — One sighting is not a rule.** A claim that something *always*, *never*, *fails* or *passes* carries either a second, independent observation, or the word **once** and a date. A single measurement is a data point, not a property. Reproduction means: a second run, a second machine, a second corpus, or a second observer — named, not implied. When a claim fails to reproduce, it is recorded as **unexplained** with the exact conditions that produced it. It is not withdrawn, not smoothed, and never used as a red.
+
+**R19.1 — A red that does not fail is not a red.** Before a brief is issued, its red is executed once on the base commit. If the red already passes, the brief is not issued — the finding is either machine-specific or not a finding. R12.1 requires a red; this clause requires the red to exist on the day it is written.
+
+**R20 — Fix the instrument before you measure with it.** When the tool that produces the evidence is known to misreport — a timeout that hides a dead process, a digest whose projection changed, a suite whose timing decides its own result — that defect outranks any measurement taken with the tool. A number from a broken instrument is not evidence, whichever direction it points. The instrument is named in the report, and its own defect is the next job.
+
+Recorded as instances of §0's class: *a claim asserted over more than it observed.* §0 stands as written; this section is where the instances live.
+
+Appended under §8. No rule above is edited. R13 stands; R19 covers the claim R13 could not reach — not *"where is it"* but *"how many times did you see it"*.
+
+---
+
 **Reading order, from this revision:** `docs/MEMORY.md` (what the system is and what is measured) → `AGENTS.md` (how to work) → `docs/STATE.md` (where things stand) → the brief.
