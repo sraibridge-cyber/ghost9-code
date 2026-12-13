@@ -69,14 +69,32 @@ function isValidWord(w) {
   return lemmaCandidates(w).some(l => l.length > 1 && inWordNet(l));
 }
 
+// Offsets are UTF-16 code-unit indices into the ORIGINAL text (BRIEF 013 A2.4).
+// Matching /[a-z]+/gi on the original and lowercasing each hit reproduces
+// text.toLowerCase().match(/[a-z]+/g) exactly on ASCII input. On non-ASCII
+// input the two can differ; the probe asserts slice equality on every row, so
+// a difference is a finding, not a skipped check.
+function tokenizeWithOffsets(text) {
+  const tokens = [];
+  const offsets = [];
+  const re = /[a-z]+/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    tokens.push(m[0].toLowerCase());
+    offsets.push([m.index, m.index + m[0].length]);
+  }
+  return { tokens, offsets };
+}
+
 function tokenize(text) {
-  return (text.toLowerCase().match(/[a-z]+/g) || []);
+  return tokenizeWithOffsets(text).tokens;
 }
 
 function scanLexical(text) {
-  const words = tokenize(text);
+  const { tokens, offsets } = tokenizeWithOffsets(text);
+  const words = tokens;
   if (words.length === 0) {
-    return { pass: false, gate: 'lexical', reason: 'no_words_found', checked: 0, unknown: [] };
+    return { pass: false, gate: 'lexical', reason: 'no_words_found', checked: 0, unknown: [], tokens, offsets };
   }
   const unknown = [...new Set(words.filter(w => !isValidWord(w)))];
   return {
@@ -84,8 +102,10 @@ function scanLexical(text) {
     gate: 'lexical',
     reason: unknown.length === 0 ? 'all_words_valid' : 'unknown_words_found',
     checked: words.length,
-    unknown
+    unknown,
+    tokens,
+    offsets
   };
 }
 
-module.exports = { scanLexical, tokenize, isValidWord, wordCount: FUNCTION.size + MODERN.size + EXT.size, FUNCTION, MODERN, EXT };
+module.exports = { scanLexical, tokenize, tokenizeWithOffsets, isValidWord, wordCount: FUNCTION.size + MODERN.size + EXT.size, FUNCTION, MODERN, EXT };
