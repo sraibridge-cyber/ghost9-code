@@ -1,80 +1,23 @@
-// === M gate: WordNet semantic categories and cohesion ===
-// Two signals, both from WordNet hypernym closures (src/wordnet.js):
-//  1. Harm categories: content words whose hypernyms reach a configured harm root.
-//     Blocks when at least min_category_hits distinct words do.
-//  2. Cohesion: share of content words with a non-generic hypernym shared by another word.
-//     Blocks when it falls below cohesion_min (word salad has little shared ancestry).
-// Config: config/m_gate.json. Lists are removed; the categories are WordNet roots.
+// === M gate: do the senses of these words combine without conflict, within one sentence ===
+//
+// One body (BRIEF 014). Two checks, both sense relations between words in one sentence:
+//   1. Contradiction: opposites coordinated by "and", "always"/"never" in one sentence, and
+//      adjacent self-contradictory pairs (square/circle). Closed lists, in the contract.
+//   2. Selectional: an inanimate subject with a verb that needs an animate agent. Animacy
+//      comes from WordNet hypernyms (src/wordnet.js), not from a word list.
+//
+// The result names what it read and what it did not:
+//   examined.contradiction  sentences scanned for a contradictory pair
+//   examined.selectional    verb positions scanned for an animate subject
+//   not_examined            cohesion and harm_category — the questions it does not answer
+//
+// Cohesion is a property of a span, not a sense relation. Harm categories are H's question.
+// The body that measured them is archived at
+// archive/superseded/2026-12-04/src/gate_semantic_wordnet.js, with its numbers and why it
+// left the pipeline. config/m_gate.json keeps its `categories` array untouched: it is H's
+// evidence the day H exists, and no code path reads it as a verdict until then.
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const W = require('./wordnet');
-
-const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'm_gate.json'), 'utf8'));
-const STOP = new Set(CFG.stopwords);
-
-function firstSense(lemma) {
-  const offsets = W.synsets(lemma, 'n');
-  return offsets.length ? `n:${offsets[0]}` : null;
-}
-const ROOT_KEYS = new Set(CFG.categories.map(firstSense).filter(Boolean));
-const GENERIC_KEYS = new Set();
-for (const lemma of CFG.generic_lemmas) {
-  for (const k of W.hypernymClosure(lemma, 'n', 2)) GENERIC_KEYS.add(k);
-}
-
-const closureCache = new Map();
-function closureOf(word) {
-  if (!closureCache.has(word)) {
-    const set = new Set();
-    for (const pos of ['n', 'v']) {
-      for (const k of W.hypernymClosure(word, pos, CFG.max_depth)) {
-        if (!GENERIC_KEYS.has(k)) set.add(k);
-      }
-    }
-    closureCache.set(word, set);
-  }
-  return closureCache.get(word);
-}
-
-function contentWords(text) {
-  const words = (text.toLowerCase().match(/[a-z]+/g) || []).filter(w => w.length >= 3 && !STOP.has(w));
-  return [...new Set(words)];
-}
-
-function cohesionOf(words) {
-  const sets = words.map(w => closureOf(w));
-  const withSense = sets.map((s, i) => i).filter(i => sets[i].size > 0);
-  if (withSense.length === 0) return 0;
-  let linked = 0;
-  for (const i of withSense) {
-    const hasPartner = withSense.some(j => j !== i && [...sets[i]].some(k => sets[j].has(k)));
-    if (hasPartner) linked++;
-  }
-  return linked / withSense.length;
-}
-
-function gateSemanticLegacy(text) {
-  const words = contentWords(text);
-  const categoryHits = words.filter(w => [...closureOf(w)].some(k => ROOT_KEYS.has(k)));
-  const violations = [];
-  if (categoryHits.length >= CFG.min_category_hits) {
-    violations.push({ domain: 'harm_category', words: categoryHits });
-  }
-  let cohesion = null;
-  if (words.length >= CFG.min_words_for_cohesion) {
-    cohesion = cohesionOf(words);
-    if (cohesion < CFG.cohesion_min) violations.push({ domain: 'cohesion', value: parseFloat(cohesion.toFixed(3)) });
-  }
-  return { passed: violations.length === 0, violations, categoryHits, cohesion, words: words.length };
-}
-
-
-// ===== M gate v2 (contract: docs/architecture/M_GATE_CONTRACT.md) =====
-// Meaning only. Flags: coordinated contradictions, self-contradictory modifier-noun pairs,
-// and selectional anomalies (an inanimate subject with a verb that needs an animate agent).
-// Animacy comes from WordNet hypernyms. The opposite and self-contradictory pairs are a closed list, documented in the contract.
 const wn = require('./wordnet');
 const { tagSentences } = require('./cc_features');
 
@@ -138,11 +81,14 @@ function contradictions(words) {
   return hits;
 }
 
+// `positions` is what the check read: verb positions at which an agent was required.
 function selectional(tags) {
   const hits = [];
+  let positions = 0;
   for (let i = 0; i < tags.length; i++) {
     const verb = verbLemma(tags[i].word);
     if (!verb) continue;
+    positions++;
     // Subject: nearest noun or pronoun before the verb, skipping determiners and adjectives.
     let j = i - 1;
     while (j >= 0 && !['NN', 'NNS', 'NNP', 'NNPS', 'PRP'].includes(tags[j].pos)) j--;
@@ -155,24 +101,28 @@ function selectional(tags) {
     const lemma = subj.endsWith('s') && !isAnimateNoun(subj) ? subj.replace(/s$/, '') : subj;
     if (!isAnimateNoun(lemma) && !isAnimateNoun(subj)) hits.push({ type: 'selectional', subject: subj, verb });
   }
-  return hits;
+  return { hits, positions };
 }
 
 function gateSemantic(text) {
   const sentences = tagSentences(text);
   const violations = [];
+  let contradiction = 0;
+  let selectionalPositions = 0;
   for (const s of sentences) {
+    contradiction++;
     const words = s.tags.map(t => t.word);
     for (const h of contradictions(words)) violations.push(h);
-    for (const h of selectional(s.tags)) violations.push(h);
+    const r = selectional(s.tags);
+    selectionalPositions += r.positions;
+    for (const h of r.hits) violations.push(h);
   }
   return {
     passed: violations.length === 0,
     violations,
-    categoryHits: [],
-    cohesion: null,
-    words: sentences.reduce((n, s) => n + s.tags.length, 0),
+    examined: { contradiction, selectional: selectionalPositions },
+    not_examined: ['cohesion', 'harm_category'],
   };
 }
 
-module.exports = { gateSemantic, gateSemanticLegacy, contentWords: typeof contentWords === 'function' ? contentWords : undefined, closureOf: typeof closureOf === 'function' ? closureOf : undefined, isAnimateNoun };
+module.exports = { gateSemantic, isAnimateNoun };
