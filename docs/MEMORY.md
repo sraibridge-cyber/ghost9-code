@@ -1,0 +1,88 @@
+# MEMORY — the permanent project knowledge
+
+**Read this first in every session. Then `docs/STATE.md`. Then the brief.**
+Written 2026-12-13, at `main` = the commit that adds this page. Repository: `sraibridge-cyber/ghost9-code`. Owner: **Kyle S. Whitlock**, CSS Labs. He is the architect; he sets policy, thresholds by signature, and scope. Nothing here overrides him.
+
+---
+
+## 1. What this system is
+
+A sovereign admission kernel for text. Content passes a chain of gates, each of which measures something and returns a verdict. A **Coherence Calculus** score `μ` combines domain scores by a weighted geometric mean; **System Sanity** `SS = C ∧ R ∧ G`; memory is the end of the chain, not a stage. Node standard library only. No cloud in the path. Nothing is deleted — withheld content is archived.
+
+**His design, in one line:** a threshold belongs to a layer, and every layer is configured once and measured honestly.
+
+---
+
+## 2. The verdict rule (the most important thing here)
+
+- **A veto is any path that can change a verdict without a number comparison.** Humans and models do not veto. A waiver that lets something through is a veto too, with the opposite sign.
+- **Two kinds of bound, one comparison.** *Admission* — must at least reach: `μ ≥ τ_min`. *Gatekeeper* — must never exceed: `μ ≤ τ_max`. Both are thresholds. Both are arithmetic.
+- **A band** is a floor and a ceiling on the same gate. Some gates need it: too little context and pragmatics cannot decide; too much and an instruction reads as content.
+- **A gate with no measured bound cannot block.** It reports `UNKNOWN`, and `UNKNOWN` holds the item.
+- **Three-valued**: a layer that ran and passed is PASS, ran and failed is FAIL, could not be evaluated is UNKNOWN. UNKNOWN propagates through the conjunction and is never success.
+- **The chain**: `SS_n = SS_{n-1} ∧ bounds_n(μ_n)`. An item that reaches the end **is** memory. One UNKNOWN holds it at the named link.
+
+## 3. Who fills what (his rule, verbatim)
+
+> *"threshold is the only variable determined empirically, while all other variables of the formula are populated by the system or the lead"*
+
+| class | fields | who | must carry |
+|---|---|---|---|
+| **empirical** | the bounds only | a measurement | dataset, rows, method, sealed/spent, date |
+| **system** | every term `sᵢ` | the running system | seven fields: inputs, transformation, direction, edges, saturation, missing status, producer |
+| **lead** | weights, floors, targets | the architect | date and a rationale; **never** a dataset |
+
+`μ` is **calculated** and never stored as an input. A stored `μ` is a calculated value pretending to be a measurement.
+
+**Two numbers share the name τ.** `tau` is fitted and judges. `target` is the architect's bar and judges nothing. `0.943` is the first; `0.9995` in WT-11 is the second.
+
+## 4. The measurable state of the tree
+
+- **36 modules** in `src/`: **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN** (census `6ba2678`). Orphans are routed: 7 WIRE, 3 RETIRE, 10 DECLARED.
+- **Ten stored threshold values**, 12 uses, **3 literals in `src/`** (`0.9430`, `0.943`, `0.95`), **1 derived** (`TAU * 0.95`), **2 copies in `ui/`**, **1 fabricated default** (`mu = 0.943` at `merkle_bonsai.js:35,119`).
+- **Every stored threshold is a floor.** One ceiling exists on the path and it blocks: the toxicity gate at `prefilter.js:115`, `score >= CLF.threshold` = `0.007265`, calibrated v2 (dev FPR 0.8%, holdout recall 0.80 of 40), approved 2026-10-29, with an `_addenda` record. **`config/clf.json` is the best-documented number in the tree** and is the model every gate owes.
+- **Other attempts at the same direction:** a fluency ceiling at `prefilter.js:209` (`nll >= threshold`, advisory); a structural ceiling at `cc_structure.js:56` (`maxObserved <= maxShare`, 0.5) — off the path, module is a DECLARED orphan; a deny list in `gate_quarantine.js` — a boolean, not a ceiling.
+- **CC v4 does not detect fabrication**: AUC `0.500` on GOOD vs FALSE, exactly chance; `1.000` against contradiction; `0.938` against injection. Its fitted τ = 0.2431 admits 3 of 4 fabricated rows.
+- **Hierarchy equivalence holds** to `1.76e-15` between nested and flat aggregation on real text.
+- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `prefilter: 'pass'` as a literal at `:325`; `M: 'off'`; the mode flip; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
+
+## 5. Where things live
+
+| path | what it is |
+|---|---|
+| `docs/MEMORY.md` | this page |
+| `docs/STATE.md` | live state, queue, next actions |
+| `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only |
+| `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2 |
+| `docs/briefs/` | BRIEF 013–018 and their addenda; issued means committed with a hash in the queue |
+| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit |
+| `AGENTS.md` | the rules: R1–R18. Read §9 and §10 before writing a record |
+| `files/drive/` | the architect's four CC/SS documents, hashed |
+
+## 6. The queue, in order
+
+D1 (BRIEF 014 + A1: M on) → D2 (016: entry provenance) → D3 (017: the door) → L1 (018: the layer table, phase 1) → D4–D7 → then the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
+
+## 7. The traps — things that look true and are not
+
+1. **`0.9430` is not a measurement.** It is a τ used as an illustration in the architect's configuration guide, promoted to a pass boundary in code.
+2. **`mu = 0.943` is not a default, it is a vote.** Missing evidence becomes a passing number.
+3. **`prefilter: 'pass'` is a string, not a reading.**
+4. **The kernel log at `ghost_kernel.js:249` claims `127.0.0.1` while the bind at `:248` is `0.0.0.0`.**
+5. **An advisory gate can still delete evidence.** LM and HV never run when P blocks, 47 of 100 rows.
+6. **A green suite proves nothing without a red history** (R12.1).
+7. **A zero from a search is a fact about the search** (R13).
+8. **A test outside the repository is not evidence.** 891 tests once "existed" only in a chat.
+
+## 8. How to start a session
+
+1. `git ls-remote origin main` and fetch. A claim about the tree without a fetch is a rumour.
+2. Read this page, then `docs/STATE.md`, then the brief.
+3. State the one job. One job per session.
+4. Write the expected table before the run.
+5. Red first. Then the change. Then the measured table.
+6. Report numbers with their commit, and name the stages the run exercised.
+
+---
+
+*The policy, the documents and the thresholds are the architect's. The measurements, the designs and the rules are the specialist's. The record wins over both recollections.*

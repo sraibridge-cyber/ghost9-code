@@ -132,3 +132,27 @@ PM Buff amends by appending a dated section. No rule is edited in place. If a ru
 Recorded as a seventh instance of §0's class: *an acceptance criterion that could not fail, issued by the PM.* §0 stands as written; this section is where the instance lives.
 
 Appended under §8. No rule above is edited: R2 is unchanged, and R12.1 generalises it from repairs to criteria.
+
+---
+
+## 10. Working rules, added 2026-12-13 (R13–R18)
+
+**Why it exists.** Six mistakes were made in one day of writing the record, all by the PM, none in `src/`. Every one produced a document that was confidently wrong, and every one would have re-imported a defect the project had already paid for. The rules are cheap to obey and expensive to skip.
+
+**R13 — A zero is a result of a search, not of the system.** A claim that something is absent states the pattern, the scope, and one positive control that the pattern would have caught. Where no control exists the finding is written *"not found by this pattern"*, never *"does not exist"*. On 2026-12-13 a pattern that required the operator to sit beside the word `threshold` missed `score >= CLF.threshold`, and a blocking ceiling was reported as absent. The search was wrong; the tree was fine.
+
+**R14 — Read the reference before designing.** The architect's documents are the specification, and a design cites them by section and file. A design that cites none is a draft and is not issued. The layer table was written twice in one day because the first version was designed before the second reading.
+
+**R15 — Resolve what the reference resolves.** A conflict between two of the architect's documents is a specialist decision: argued on the page, with the reason and the sentence that reopens it. Only choices go to him — what a target is worth, which failure is preferable, what to spend. A question his own documents answer is not his to answer again.
+
+**R16 — A record is edited, not retyped.** A live document that must be rewritten whole to change one line is a durability defect, not a convenience. When a record reaches that size it is split: live state in one file, dated history in another, append-only, section numbers preserved. Every full rewrite is compared with the remote bytes before it is called done. Two revisions on 2026-12-13 lost a line to a comfortable retype.
+
+**R17 — Read the bytes you committed.** A typo in a sealed document is a defect. It is corrected by addendum, never by hope, and before a file is called done its key sentences are read back from the committed bytes rather than from the draft.
+
+**R18 — A run states the stages it exercised.** A number may not be reported as a property of the pipeline when it is a property of part of it. The stage list is printed beside the number, and a stage that did not run is a finding. `PASS 500 · BLOCK 0` was quoted for weeks without the note that the one measured ceiling was not in the loop.
+
+Recorded as instances of §0's class: *a claim reported outside its scope.* §0 stands as written; this section is where the instances live.
+
+Appended under §8. No rule above is edited.
+
+**Reading order, from this revision:** `docs/MEMORY.md` (what the system is and what is measured) → `AGENTS.md` (how to work) → `docs/STATE.md` (where things stand) → the brief.
