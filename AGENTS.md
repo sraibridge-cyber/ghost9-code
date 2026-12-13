@@ -193,4 +193,26 @@ Appended under §8. No rule above is edited: R14 tells me to read his documents,
 
 ---
 
-**Reading order, from this revision:** `docs/MEMORY.md` (what the system is and what is measured) → `AGENTS.md` (how to work) → `docs/STATE.md` (where things stand) → the brief.
+## 13. Routing rules, added 2026-12-13 (R22)
+
+**Why it exists.** The architect's design is modular: each part is a specialist that does one job and can combine with the others to be worth more than the sum. Set beside a day of failures, that gives the plainest account of what went wrong. Nothing this day was hard. Every failure was a claim sent to the wrong asset — mostly to prose, and mostly to me.
+
+| the claim | where I sent it | where it belonged |
+|---|---|---|
+| "no ceiling exists" | a sentence | the search, with its scope and a control |
+| "the 500 list is missing" | a directory listing | the shelf that had it |
+| "the suite fails 3 of 5" | one run, one machine | a second observer, or the word *once* |
+| "19 passed, 0 failed" | a line in a report | the run, with its command and commit |
+| "M holds 4 of 500" | my summary | the probe's own output |
+
+**R22 — A claim goes to the asset that can prove it, and the record keeps the address.** Each asset has one job: **the run** gives numbers, with command, exit and commit; **the tree** gives bytes, by hash; **the kernel** gives behaviour, by stage entry and seal; **the architect** gives intent, quoted with a date and never as proof of state; **Code Buff** gives the second machine; **the record** gives pointers and decisions; **`MEMORY.md`** gives rules and addresses and holds no measurement. A claim that cannot be addressed to one of these is a draft. The record quotes the address, not a copy of the value — a copy drifts, an address does not.
+
+**R22.1 — The bridge is the architect, by hand, and that is allowed.** Code Buff runs on another machine, and the architect is the only channel both machines share. A cross-machine claim travels as a command with its commit, and returns as output. That is the designed route, not a workaround: the simplest effort that keeps the claim honest. A claim that has crossed that bridge says so, and names who ran it.
+
+**R22.2 — The map is refreshed, not remembered.** When context would otherwise be lost, it goes into a graph and a chart — nodes, edges, addresses, and the state of each live number: confirmed, proposal, unknown, not exercised. `docs/MAP.md` is that file. It is refreshed when a node, an edge or an address changes, and never rewritten to fix a word.
+
+Recorded as instances of §0's class: *a claim reported from the wrong place.* Appended under §8. No rule above is edited: R21 says check before you believe, and R22 says where to check.
+
+---
+
+**Reading order, from this revision:** `docs/MEMORY.md` (what the system is and what is measured) → `docs/MAP.md` (where each number lives) → `AGENTS.md` (how to work) → `docs/STATE.md` (where things stand) → the brief.
