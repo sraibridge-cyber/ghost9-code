@@ -230,16 +230,56 @@ function localRequest(method, url, body) {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-async function waitFor(url, ms = 8000) {
+// --- the servers: captured output, an exit code, a readiness time --------
+// BRIEF 020 Addendum A1. A child that dies before health answers is reported
+// with its exit code and its own last words, at once. A child that starts is
+// reported with the wait it needed. The timeout is NOT raised: a longer wait
+// would hide a dead server instead of naming it.
+const TAIL_LINES = 5;
+let SERVERS = [];
+
+function startServer(script, cwd, label) {
+  const child = spawn(process.execPath, [script], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = { label, child, out: [], exit: null, exited: null };
+  const keep = buf => {
+    for (const line of String(buf).split('\n')) if (line.trim()) server.out.push(line.trimEnd());
+    if (server.out.length > 50) server.out.splice(0, server.out.length - 50);
+  };
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data', keep);
+  child.stderr.on('data', keep);
+  server.exited = new Promise(resolve => {
+    child.on('exit', (code, signal) => { server.exit = { code, signal }; resolve(server.exit); });
+  });
+  return server;
+}
+
+function tailOf(server) {
+  const lines = server.out.slice(-TAIL_LINES);
+  if (!lines.length) return `        ${server.label} | (no output)`;
+  return lines.map(l => `        ${server.label} | ${l}`).join('\n');
+}
+
+function exitWords(server) {
+  return server.exit
+    ? `code ${server.exit.code}, signal ${server.exit.signal === null ? 'none' : server.exit.signal}`
+    : 'still running';
+}
+
+// Polls health, and stops the moment the child it is waiting for has exited.
+async function waitFor(url, server, ms = 8000) {
   const t0 = Date.now();
-  while (Date.now() - t0 < ms) {
+  for (;;) {
+    if (server.exit) throw new Error(`${server.label} exited before ${url} answered (${exitWords(server)})`);
     try {
       const r = await localRequest('GET', url);
-      if (r.status === 200) return true;
+      if (r.status === 200) return Date.now() - t0;
     } catch {}
-    await sleep(150);
+    const waited = Date.now() - t0;
+    if (waited >= ms) throw new Error(`timed out waiting for ${url} after ${waited} ms (${server.label} ${exitWords(server)})`);
+    await sleep(50);
   }
-  throw new Error(`timed out waiting for ${url}`);
 }
 
 async function runE2E() {
@@ -253,13 +293,21 @@ async function runE2E() {
   { const cp = path.join(scratch, 'config', 'clf.json'); const cc = JSON.parse(fs.readFileSync(cp, 'utf8')); cc.mode = 'advisory'; fs.writeFileSync(cp, JSON.stringify(cc, null, 2)); }
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(scratch, 'node_modules'), 'dir');
 
-  const face = spawn(process.execPath, [path.join(scratch, 'src', 'ghost_face.js')], { cwd: scratch, stdio: 'ignore' });
-  const kernel = spawn(process.execPath, [path.join(scratch, 'src', 'ghost_kernel.js')], { cwd: scratch, stdio: 'ignore' });
-  const cleanup = () => { try { face.kill(); } catch {} try { kernel.kill(); } catch {} };
+  const face = startServer(path.join(scratch, 'src', 'ghost_face.js'), scratch, 'face');
+  const kernel = startServer(path.join(scratch, 'src', 'ghost_kernel.js'), scratch, 'kernel');
+  SERVERS = [face, kernel];
+  // Cleanup waits for exit. The brief allowed either this or a free port per run;
+  // waiting is chosen because the two ports are part of what this suite documents
+  // (FACE :7766, KERNEL :7767), and a per-run port would change the route printed below.
+  const cleanup = async () => {
+    for (const s of SERVERS) { try { s.child.kill('SIGTERM'); } catch {} }
+    await Promise.race([Promise.all(SERVERS.map(s => s.exited)), sleep(2000)]);
+  };
 
   try {
-    await waitFor('http://127.0.0.1:7766/health');
-    await waitFor('http://127.0.0.1:7767/health');
+    const faceMs = await waitFor('http://127.0.0.1:7766/health', face);
+    const kernelMs = await waitFor('http://127.0.0.1:7767/health', kernel);
+    console.log(`  ok    ready in ${faceMs} ms (face :7766) and ${kernelMs} ms (kernel :7767)`);
     TOKEN = readToken(scratch);
 
     const texts = [
@@ -313,8 +361,13 @@ async function runE2E() {
     const cmd = await localRequest('POST', 'http://127.0.0.1:7767/cmd', { cmd: 'dist' });
     assert.strictEqual(cmd.status, 200, `POST /cmd dist returned ${cmd.status}`);
     console.log('  ok    POST /cmd dist');
+
+    // A server that died mid-suite answers nothing, so this is the last place to say so.
+    for (const s of SERVERS) {
+      if (s.exit) throw new Error(`${s.label} exited during the suite (${exitWords(s)})`);
+    }
   } finally {
-    cleanup();
+    await cleanup();
   }
 }
 
@@ -325,6 +378,8 @@ async function runE2E() {
     failed++;
     failures.push({ name: 'end to end', err });
     console.log(`  FAIL  end to end\n        ${err.message}`);
+    // Every failure path says what each child said and how it ended (BRIEF 020 A1 §4).
+    for (const s of SERVERS) console.log(`      ${s.label}: exit ${exitWords(s)}\n${tailOf(s)}`);
   }
 
   console.log(`\n${passed} passed, ${failed} failed`);
