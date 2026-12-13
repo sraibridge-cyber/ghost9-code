@@ -98,7 +98,9 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
       // A stage that ran is in the artifact: ran === (a part in artifact.stages) must hold for
       // every stage, whether the config says run or skip (BRIEF 016 §1).
       return {
-        verdict: { pass: r.passed, reason: r.passed ? 'ok' : 'semantic_violation', violations: r.violations, examined: r.examined, not_examined: r.not_examined },
+        // The reason names the rule that fired, so a hold can be read from the record alone
+        // (BRIEF 016 Addendum A1.1). The rule types come from the body, not from this file.
+        verdict: { pass: r.passed, reason: r.passed ? 'ok' : 'sense_conflict:' + [...new Set(r.violations.map(v => v.type))].join(','), violations: r.violations, examined: r.examined, not_examined: r.not_examined },
         part: { examined: r.examined, not_examined: r.not_examined, violations: r.violations, tokenizer: 'semantic/cc_features.tagSentences' },
       };
     });

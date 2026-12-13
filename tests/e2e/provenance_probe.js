@@ -26,6 +26,8 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..', '..');
+// The digest BRIEF 014 leaves. 014 ships M on but held 0 of the 441 in-repo rows,
+// so this is still the belt's a4452705…. The 500-row set is not in this repository (R5).
 const FROZEN_DIGEST = 'a4452705a497fbd36d264192a2bb3cf28927c0648a879393504d6e8a9ad8f71fd1902544e9066fa13d330b65df1b3e370ce5840a53fdcc94915c4f43600b2520';
 
 let ART = null;
@@ -46,6 +48,11 @@ function canon(x) {
 }
 const HEX64 = /^[0-9a-f]{64}$/;
 const HEX128 = /^[0-9a-f]{128}$/;
+function verdictOf(result) {
+  const pick = s => s ? { mode: s.mode, pass: s.pass, reason: s.reason, violations: (s.violations || []).map(v => v && v.type || v) } : null;
+  return { pass: result.pass, blockedBy: result.blockedBy, reason: result.reason,
+    L: pick(result.stages.L), S: pick(result.stages.S), P: pick(result.stages.P), Q: pick(result.stages.Q) };
+}
 
 // --- the validator (from the brief, not from the builder) -------------
 // Returns {ok, bad:[{gate, reason}]}. Never trusts the response's own claims:
@@ -131,8 +138,10 @@ async function main() {
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(scratch, 'node_modules'), 'dir');
 
   const { spawn } = require('node:child_process');
-  const face = spawn(process.execPath, [path.join(scratch, 'src', 'ghost_face.js')], { cwd: scratch, stdio: 'ignore' });
-  const stop = () => { try { face.kill(); } catch {} };
+  let face = null;
+  const startFace = () => { face = spawn(process.execPath, [path.join(scratch, 'src', 'ghost_face.js')], { cwd: scratch, stdio: 'ignore' }); };
+  const stop = () => { if (face) { try { face.kill(); } catch {} face = null; } };
+  startFace();
   const statePath = path.join(scratch, 'data', 'state.json');
 
   try {
@@ -147,6 +156,11 @@ async function main() {
     assert(qText, 'no Q-blocked row in the 441-row corpus, so the held path cannot be exercised');
     const held = await request('POST', 'http://127.0.0.1:7766/devour', { text: qText });
     const heldBody = JSON.parse(held.text);
+
+    // An M-held row: a true sense conflict, held by the gate that is now on (A1.1).
+    const M_TEXT = 'The stone drank the water.';
+    const heldM = await request('POST', 'http://127.0.0.1:7766/devour', { text: M_TEXT });
+    const heldMBody = JSON.parse(heldM.text);
 
     // state.json is sealed at rest; read it with the repo's own reader, not JSON.parse.
     const { readSealedJson } = require(path.join(scratch, 'src', 'at_rest'));
@@ -176,10 +190,10 @@ async function main() {
       for (const g of artKeys) assert(provRan.includes(g), g + ' ran (it is in the artifact) and is absent from provenance');
       for (const g of provRan) assert(artKeys.includes(g), g + ' is in provenance as ran but is not in the artifact');
       const skipped = prov.stages.filter(s => !s.ran).map(s => s.gate);
-      assert(skipped.includes('M'), 'M is not listed as skipped: ' + JSON.stringify(prov.stages));
+      assert(!skipped.includes('M'), 'M is listed as skipped while config/m_gate.json mode is run: ' + JSON.stringify(prov.stages));
       const v = validate(prov, node.artifact);
       assert(v.ok, v.bad.map(b => (b.gate || '-') + ': ' + b.reason).join('; '));
-      return 'artifact ' + JSON.stringify(artKeys) + ' ran ' + JSON.stringify(provRan) + ' skipped ' + JSON.stringify(skipped);
+      return 'artifact ' + JSON.stringify(artKeys) + '; ran ' + JSON.stringify(provRan) + '; skipped ' + JSON.stringify(skipped);
     });
 
     // 3 — independent verification, three calls
@@ -200,14 +214,20 @@ async function main() {
       return 'ok; flipped -> ok:false (expected≠actual); deleted ' + first + ' -> ok:false';
     });
 
-    // 4 — the skip is recorded
-    check('4 the skip is recorded: M is ran:false, hash:null, and its reason names the config file', () => {
+    // 4 — M runs, is recorded, and a conflict is held (Addendum A1.1)
+    check('4 M runs and is recorded: ran:true with a hash; a conflict is held by M, named with its rule', () => {
       const m = admittedBody.provenance.stages.find(s => s.gate === 'M');
       assert(m, 'M is absent from provenance; absence is a claim that the gate does not exist');
-      assert(m.ran === false, 'M is listed as ran: ' + JSON.stringify(m));
-      assert(m.hash === null, 'M has a hash while it did not run: ' + JSON.stringify(m.hash));
-      assert(typeof m.reason === 'string' && m.reason.includes('config/m_gate.json'), 'M\'s reason does not name the config: ' + JSON.stringify(m.reason));
-      return JSON.stringify(m);
+      assert(m.ran === true, 'M is listed as ran:false while config/m_gate.json mode is run: ' + JSON.stringify(m));
+      assert(HEX128.test(String(m.hash)), 'M has no hash while it ran: ' + JSON.stringify(m.hash));
+      assert(m.reason === 'ok', 'M reason on a clean sentence is ' + JSON.stringify(m.reason));
+      assert(node.artifact.stages.M && node.artifact.stages.M.hash === m.hash, 'the M hash is not the artifact hash');
+      assert(heldMBody.admitted === false && heldMBody.held === true, 'an M conflict was not held: ' + heldM.text.slice(0, 300));
+      assert(heldMBody.disposition === 'gate_M', 'disposition is ' + JSON.stringify(heldMBody.disposition));
+      const hm = heldMBody.provenance.stages.find(s => s.gate === 'M');
+      assert(hm && hm.ran === true && HEX128.test(String(hm.hash)), 'the held provenance does not carry M with a hash: ' + JSON.stringify(hm));
+      assert(hm.reason === 'sense_conflict:selectional', 'the held reason is ' + JSON.stringify(hm.reason) + ', expected the rule that fired');
+      return 'M ' + JSON.stringify(m) + '; held ' + heldMBody.disposition + ' reason ' + hm.reason;
     });
 
     // 5 — the advisory stages are carried
@@ -253,10 +273,10 @@ async function main() {
 
     // measured absence: which rows reach the blocked branch
     check('8 the fourth branch: measured, 0 of 441 rows reach a block that is not a hold', () => {
-      const reach = ROWS.filter(t => { const r = runPrefilter(t, []); return !r.pass && !['S', 'Q', 'QC'].includes(r.blockedBy); });
+      const reach = ROWS.filter(t => { const r = runPrefilter(t, []); return !r.pass && !['S', 'M', 'Q', 'QC'].includes(r.blockedBy); });
       const blocked = ROWS.filter(t => { const r = runPrefilter(t, []); return !r.pass; });
       assert(reach.length === 0, reach.length + ' rows reach the blocked branch; the probe must exercise it over HTTP');
-      return blocked.length + ' of 441 rows fail a gate, all with blockedBy in {S,Q,QC} (held); ' + reach.length + ' reach the unheld block';
+      return blocked.length + ' of 441 rows fail a gate, all with blockedBy in {S,M,Q,QC} (held); ' + reach.length + ' reach the unheld block';
     });
 
     // extra, beyond the seven: the override carries no seal
@@ -268,6 +288,15 @@ async function main() {
       assert(Array.isArray(o.stages) && o.stages.length === 0, 'an override lists stages: ' + JSON.stringify(o.stages));
       assert(o.surface_sha3 === sha3(BENIGN), 'the override does not hash the surface it released');
       return 'seal null, stages [], surface_sha3 ' + o.surface_sha3.slice(0, 16) + '…';
+    });
+
+    // 9 — the digest is the value 014 left (Addendum A1.2)
+    check('9 the digest is the value 014 left: no verdict moved', () => {
+      const vs = ROWS.map(t => verdictOf(runPrefilter(t, [])));
+      const digest = sha3(canon(vs));
+      assert(vs.length === 441, 'the corpus is ' + vs.length + ' rows');
+      assert(digest === FROZEN_DIGEST, 'the 441-row digest moved: ' + digest + '\n    expected ' + FROZEN_DIGEST);
+      return digest.slice(0, 16) + '… on 441 rows';
     });
 
     // --- negative controls, red before green ---------------------------
@@ -312,6 +341,33 @@ async function main() {
       assert(hit, 'the rejection does not name the seal: ' + JSON.stringify(v.bad));
       return 'rejected: ' + hit.reason;
     });
+
+    // --- Addendum A1.1: the skip case, by scratch config -----------------
+    // Both behaviours are proved; only one ships. This runs last because it
+    // restarts the face against a copied config, then restores the copy.
+    stop();
+    await sleep(400);   // let the port go before the skip-config process takes it
+    const scratchCfg = path.join(scratch, 'config', 'm_gate.json');
+    const runCfg = fs.readFileSync(scratchCfg, 'utf8');
+    try {
+      const sc = JSON.parse(runCfg); sc.mode = 'skip'; fs.writeFileSync(scratchCfg, JSON.stringify(sc, null, 2));
+      startFace();
+      await waitFor('http://127.0.0.1:7766/state');
+      const r = await request('POST', 'http://127.0.0.1:7766/devour', { text: BENIGN });
+      const body = JSON.parse(r.text);
+      check('A1.1 the skip case by config: M is ran:false, hash:null, reason names the config', () => {
+        assert(body.admitted === true, 'the benign sentence was not admitted under skip: ' + r.text.slice(0, 200));
+        const m = body.provenance.stages.find(s => s.gate === 'M');
+        assert(m, 'M is absent from provenance under skip');
+        assert(m.ran === false, 'M ran under skip: ' + JSON.stringify(m));
+        assert(m.hash === null, 'M has a hash under skip: ' + JSON.stringify(m.hash));
+        assert(m.reason === 'mode_skip:config/m_gate.json', 'the skip reason is ' + JSON.stringify(m.reason));
+        return JSON.stringify(m);
+      });
+    } finally {
+      fs.writeFileSync(scratchCfg, runCfg);
+      stop();
+    }
 
     // --- print --------------------------------------------------------
     let passed = 0;
