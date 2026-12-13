@@ -1,8 +1,8 @@
-# State of play — rev 12
+# State of play — rev 13
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `6ba2678`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `2808683`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -31,7 +31,9 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **BRIEF 016 issued — the entry path publishes what it read.** `docs/briefs/BRIEF-016-entry-provenance.md` (12,878 B, sha3-512 `cb9137d6…`). One `provenance` shape on all three `/devour` paths and on the stored node: `surface_sha3`, `seal`, and one entry per stage with `mode`, `ran`, `reason`, `hash`, where `ran === (hash !== null)`. No self-certification field. A9 is the clause that decides whether the session was additive: the 441-row digest must not move.
 - **The belt freeze reproduces.** At `55e09e8`: `src/prefilter.js` 9,124 B sha3-512 `9cab60db…` / sha3-256 `f718c85d…`; `src/gate_lexical.js` 6,530 B `bd737915…` / `78c3f999…`; `src/gate_pragmatic.js` 10,714 B `f14f9900…` / `a883481b…`. Line counts are newline counts: 204/91/314.
 - **Post-merge hashes at `b2a7835`, and the merge changed nothing in them:** `artifact.js` 3,485 B `7b1ab35e…`, `prefilter.js` 9,813 B `a8e04e7e…`, `gate_lexical.js` 7,274 B `25fe8771…`, `gate_pragmatic.js` 11,918 B `4ef5174c…`, `belt_probe.js` 28,165 B `deb6c9bc…`.
-- **BRIEF 014 issued, not started.** `BRIEF-014-M-body.md` (`7890084`, 8,839 B, sha3 `dbd323bc…`). M's body decided: the live checks stay, the WordNet harm/cohesion body goes to `archive/superseded/2026-12-04/`, harm categories reserved for H, mode moves into `config/m_gate.json` as `skip`.
+- **BRIEF 014 amended: M is on.** The owner ruled on 2026-12-13 that `auth` and `M` are both on, and that a component left off means the session that built it could not finish it and did not say so. `BRIEF-014-Addendum-A1.md` (5,858 B, sha3-512 `4f91525e…`) withdraws 014 §1's `skip` decision: `config/m_gate.json` ships `mode: run`, `enforcement: block`. **014 is the first brief allowed to move the verdict digest**, and every moved row must be printed and hand-judged. A false block is a defect in M's rule, fixed with a fixture — never by lowering the mode. Fifteen ordinary metaphors (`the company absorbed the loss`) are the deciding group.
+- **BRIEF 017 issued — the door.** `BRIEF-017-the-door.md` (9,633 B, sha3-512 `d77c5cab…`). Both doors require a bearer token, `OPTIONS` and a new `GET /health` excepted. The defect that kept auth off is named and is one line: `auth.js:12` builds the token secret with `crypto.randomBytes` in every process, so a face token cannot verify at the kernel. One secret on disk (`data/.ghost/token_secret`, `0600`) fixes it. The kernel binds `127.0.0.1` unless `GHOST_KERNEL_BIND` says otherwise, and `:249`'s false log line is corrected. Eight probe assertions, three controls; A8 is the cost — every suite and script carries a token, with no test exemption.
+- **The addenda, all on `main` at `2808683`.** `BRIEF-016-Addendum-A1.md` (2,338 B, `3f86be98…`) flips 016's M fixture to `ran:true` and its baseline to the digest 014 leaves. `DEBT-DISPOSITION-Addendum-A1.md` (3,633 B, `224466c5…`) records the ruling against rows 2 and 9; it was corrected once, from `35c538b0…` to `d77c5cab…`, because the PM's local copy of 017 still said `auth.js:11`. The bytes on `main` are the record.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
 - **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`.
@@ -65,12 +67,13 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 |---|---|---|
 | **B1 — BRIEF 013, the belt** | **accepted and merged** `d289ec5` | 8 of 8, four controls rejected, digests unmoved, four suites green on the merged tree. |
 | **M1 — BRIEF 015, the system audit** | **accepted `6ba2678`** | 36 modules, 37 rows, 17 WIRED, 20 ORPHAN; all seven clauses pass; both controls rejected; `src/` byte-identical to `d289ec5`; digest `a4452705…` unchanged. Read, not re-run, by the PM. |
-| **D2 — BRIEF 016, entry provenance** | **issued, after D1** | 12,878 B, sha3-512 `cb9137d6…`. One `provenance` shape on all three paths; `ran === (hash !== null)`; the literal `prefilter: 'pass'` deleted. A9: verdicts must not move. |
-| **D3–D7 — the door, advisory suppression, the retire, SS, the census re-run** | queued in `DEBT_DISPOSITION` §7 | One job per session. The 400 labels start after D7. |
+| **D2 — BRIEF 016, entry provenance** | **issued `2b3367e`, after D1** | 12,878 B, sha3-512 `cb9137d6…`; Addendum A1 `3f86be98…`. One `provenance` shape on all three paths; `ran === (hash !== null)`; the literal `prefilter: 'pass'` deleted. A9: verdicts must not move — against the digest 014 leaves.
+| **D3 — BRIEF 017, the door** | **issued `2808683`, after D2** | 9,633 B, sha3-512 `d77c5cab…`. Auth on both doors, one secret on disk, loopback by default, no test exemption. |
+| **D4–D7 — advisory suppression, the retire, SS, the census re-run** | queued in `DEBT_DISPOSITION` §7 | One job per session. The 400 labels start after D7. |
 | **M2 — merge `fix/q-scope`** | after M1 | 2 commits, C2b; touches `gate_quarantine.js` and adds a probe and a doc. Conflict-free against `main` today. Verdicts will move here; they must move for this reason alone, and the audit is re-run after it. |
 | **M3 — merge `audit/cc-v4-calibration`** | after M2 | One commit: an audit script and a validation document, no `src/`. Decide once whether tooling lives on `main` or in `archive/`. |
 | **M4 — archive merged branches** | after M3 | `fix/screen-contract` and `feat/p-context-model` are 0 ahead. No empty merge commits. Keep `feat/belt` as the record of the run. |
-| **B2 / D1 — BRIEF 014, M's body** | **issued `7890084`, next** | Both touch `prefilter.js`; 016 waits on it. Ships `mode: skip`; flipping it is a separate dated decision. |
+| **B2 / D1 — BRIEF 014 + A1, M's body, M on** | **issued `7890084`, amendment `2642199`, next** | Both touch `prefilter.js`; 016 waits on it. Ships `mode: run`, `enforcement: block`. The digest moves here, on purpose, with every moved row named. |
 | **B3 — L** | after B2 | Offsets and evidence are in; then its **miss rate** — gibberish it accepts — and the 8 rows of digits it never reads. |
 | **B4 — S** | after B3 | 30 of 500 flagged, all eight hand-read rows well-formed. Needs hand-classified ground truth. |
 | **B5 — router** | before H | The packet, one policy table, one disposition, one audit line, no per-gate blocking. |
@@ -101,9 +104,9 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 6. Next three actions
 
-1. **D1 — run BRIEF 014** (`7890084`) on the current `main`: one body for M, the mode from config, the WordNet body archived, 50 fixtures, red first.
-2. **D2 — BRIEF 016** (`cb9137d6…`) on the tree 014 leaves: the entry path publishes what it read, and A9 proves the session was additive.
-3. **M2/M3/M4 — the three merges**, each measured; then D3–D7 in the order `DEBT_DISPOSITION` §7 gives. The 400 labels start after D7.
+1. **D1 — run BRIEF 014 with its Addendum A1** (`7890084` + `2642199`): one body for M, the mode from config as `run`, `enforcement: block`, the WordNet body archived, 100 fixtures in all, red first. Every row M flags is printed and hand-judged; a false block is fixed in the rule.
+2. **D2 — BRIEF 016** (`cb9137d6…` + `3f86be98…`) on the tree 014 leaves: the entry path publishes what it read, and A9 proves the session was additive.
+3. **D3 — BRIEF 017** (`d77c5cab…`) when 016 is accepted: the doors close, and every suite carries a token. Then D4–D7, then the 400 labels.
 
 ## 7. Rev 7 — what changed on 2026-12-05
 
@@ -154,3 +157,13 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **BRIEF 016 issued** with `ran === (hash !== null)` as its invariant and A9 as its additive clause. It is the first brief that makes the entry path's readings reach the record, and it waits on 014 because both touch the same path.
 - **A tenth finding, from the disposition:** `runLmStage` and `runHvStage` return early on `!pre.pass`, so an advisory P failure — 47 of 100 labelled rows, all absent context — silently deletes the LM and HV readings for those rows. Queued as D4. It is not fixed here, and it is the reason the label run needs D4 before it starts.
 - **The order is stated, and convenience does not reorder it:** D1, D2, D3, D4, D5, D6, D7, then the 400 labels. Each is one session with its own red. A foundation built while the labels are being written is not a foundation.
+
+## 13. Rev 13 — what changed on 2026-12-13
+
+- **The owner ruled: auth on, M on.** His reason, recorded because the record owes the reason and not only the order: a component left off is a session that could not finish it and did not say so. Nothing in `src/` changed; two decisions did.
+- **BRIEF 014 Addendum A1** withdraws `mode: skip`. M ships `mode: run`, `enforcement: block`. This is the first brief in the project permitted to move the verdict digest, and the permission is bounded: every moved row printed with its text and M's rule, every flagged row hand-judged, fifteen ordinary metaphors as the deciding group. A false block is fixed in the rule with a fixture, never in the mode.
+- **BRIEF 017 issued.** The reason auth was never on is now a named line in a file rather than a silence: `auth.js:12` derives the token secret from a per-process random value, so the two doors cannot trust each other's tokens. One file, `0600`, shared; loopback by default; the kernel's log stops claiming a bind it does not use. The price is stated honestly in A8: every suite and script carries a token, and no test is exempt.
+- **BRIEF 016 Addendum A1.** 016's M fixture and its baseline both move, because 014 runs before it. Its own rule does not: 016 changes no verdict.
+- **The disposition addendum records the ruling** against rows 2 and 9 and corrects BRIEF 017's hash once, from `35c538b0…` to `d77c5cab…`. The PM's local copy said `auth.js:11`; the bytes on `main` say `12`, and the bytes on `main` are the record. The correction is named here rather than made silently.
+- **What did not change:** the route count (7 WIRE, 3 RETIRE, 10 DECLARED), the order (D1, D2, D3, D4, D5, D6, D7), the 400 labels after D7, and every number in §2.
+- **What is now owed and not done:** both briefs are issued and neither has run. Until they run, M is still off in code, the door is still open, and this page says so.
