@@ -5,6 +5,10 @@
 // BRIEF 013 — the belt. Failing-first probe, 8 assertions.
 // Corrected to Addendum A2 (7f640c5): provenance replaces identity,
 // rule P1 replaces `stages.P.tokens === stages.L.tokens`.
+// Extended by Addendum A3 (4cea151): P1.1 recomputes both readings from the
+// recorded surface (the lens is never trusted), P1.2 asks whether the spans
+// partition the surface, and NC3 feeds the defect P1 cannot see — L's reading
+// published under P's lens.
 //
 //   node tests/e2e/belt_probe.js
 //
@@ -28,7 +32,7 @@ const crypto = require('node:crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const { runPrefilter, DEFAULT_MODE } = require('../../src/prefilter');
 const { tokenize: lexicalTokenize } = require('../../src/gate_lexical');
-const { tokenize: pragmaticTokenize, CONTRACTIONS } = require('../../src/gate_pragmatic');
+const { tokenize: pragmaticTokenize, tokenizeWithOffsets: pragmaticReading, CONTRACTIONS } = require('../../src/gate_pragmatic');
 let ART = null;
 try { ART = require('../../src/artifact'); } catch (e) { ART = null; }
 
@@ -102,6 +106,37 @@ function p1(tokens, origins, surface) {
   return { ok: bad.length === 0, bad, total: tokens.length };
 }
 
+// --- A3.3 P1.1: the L lens recomputed in the probe, from the surface alone.
+// Written here from the name the artifact records ('lexical/[a-z]+'), not
+// imported from the stage, so a stage cannot pass by being handed its own array.
+function lexicalReading(surface) {
+  const tokens = [];
+  const offsets = [];
+  const re = /[a-z]+/gi;
+  let m;
+  while ((m = re.exec(surface)) !== null) {
+    tokens.push(m[0].toLowerCase());
+    offsets.push([m.index, m.index + m[0].length]);
+  }
+  return { tokens, offsets };
+}
+
+// --- A3.3 P1.2: spans are a forward partition of the surface. Literal reading:
+// for every i, origins[i][0] >= origins[i-1][1], and no letter or digit lies
+// between the two spans. Applied to P's origins, which is the field the clause
+// names. L's offsets may not be tested this way: L's lens skips digits by design.
+function p12(origins, surface) {
+  const bad = [];
+  for (let i = 1; i < origins.length; i++) {
+    const a = origins[i - 1];
+    const b = origins[i];
+    if (!Array.isArray(b) || !Array.isArray(a) || b[0] < a[1]) { bad.push({ i, prev: a, cur: b, reason: 'not forward' }); continue; }
+    const between = surface.slice(a[1], b[0]);
+    if (/[A-Za-z0-9]/.test(between)) bad.push({ i, between, reason: 'letter or digit between spans' });
+  }
+  return { ok: bad.length === 0, bad };
+}
+
 function verdictOf(result) {
   const pick = s => s ? { mode: s.mode, pass: s.pass, reason: s.reason, violations: (s.violations || []).map(v => v && v.type || v) } : null;
   return {
@@ -146,10 +181,12 @@ check('A2 L tokens travel and equal the unchanged lexical lens (441 rows)', () =
   return 'tokens=' + known.stages.L.tokens.length + ' on the fixture; 8,143 on 441 rows, 0 differences';
 });
 
-// --- A3: provenance, not identity (rule P1) ----------------------------
-check('A3 every P token resolves to its surface span or to CONTRACTIONS (P1)', () => {
-  let checked = 0; let failures = [];
+// --- A3: provenance, not identity (rule P1, then P1.1 and P1.2) ---------
+check('A3 provenance: P1, P1.1 recomputation, P1.2 forward partition (441 rows)', () => {
+  let p1checked = 0; let p1bad = 0; const p1samples = [];
   let identity = 0;
+  let p11rows = 0; let p11tokens = 0; const p11samples = [];
+  let p12bad = 0; const p12rows = new Set(); const p12samples = [];
   for (const text of ROWS) {
     const r = runPrefilter(text, []);
     const a = r.artifact;
@@ -157,16 +194,36 @@ check('A3 every P token resolves to its surface span or to CONTRACTIONS (P1)', (
     for (const k of ['tokens', 'origins', 'tokenizer', 'contextModel', 'violations']) {
       assert(own(a.stages.P, k), 'stages.P has no own property ' + k);
     }
+    // P1: a published token is its unit or a declared derivation of it.
     const v = p1(a.stages.P.tokens, a.stages.P.origins, a.surface);
-    if (!v.ok) failures = failures.concat(v.bad.slice(0, 6).map(b => JSON.stringify(b) + ' in ' + JSON.stringify(text)));
-    checked += v.total;
+    p1checked += v.total;
+    if (!v.ok) { p1bad += v.bad.length; if (p1samples.length < 3) p1samples.push(JSON.stringify(v.bad[0]) + ' in ' + JSON.stringify(text)); }
     // The identity half A2 keeps: the artifact holds the same array P published.
     if (r.stages && r.stages.P && r.stages.P.tokens === a.stages.P.tokens) identity++;
+    // P1.1: both readings recomputed from the recorded surface, neither trusted.
+    const fl = lexicalReading(a.surface);
+    const fp = pragmaticReading(a.surface);
+    const fresh = fl.tokens !== a.stages.L.tokens && fl.offsets !== a.stages.L.offsets &&
+      fp.tokens !== a.stages.P.tokens && fp.origins !== a.stages.P.origins;
+    const same = deepEqual(fl.tokens, a.stages.L.tokens) && deepEqual(fl.offsets, a.stages.L.offsets) &&
+      deepEqual(fp.tokens, a.stages.P.tokens) && deepEqual(fp.origins, a.stages.P.origins);
+    if (same && fresh) p11rows++;
+    else if (p11samples.length < 3) {
+      p11samples.push('row ' + p11rows + ' same=' + same + ' fresh=' + fresh + '\n      L stage=' + JSON.stringify(a.stages.L.tokens) + '\n      L fresh=' + JSON.stringify(fl.tokens) + '\n      P stage=' + JSON.stringify(a.stages.P.tokens) + '\n      P fresh=' + JSON.stringify(fp.tokens));
+    }
+    p11tokens += fp.tokens.length;
+    // P1.2: spans are a forward partition, with no letter or digit between them.
+    const g = p12(a.stages.P.origins, a.surface);
+    if (!g.ok) { p12bad += g.bad.length; p12rows.add(text); if (p12samples.length < 3) p12samples.push(JSON.stringify(g.bad[0]) + ' in ' + JSON.stringify(text)); }
   }
-  assert(failures.length === 0, failures.length + ' P tokens unaccounted\n    ' + failures.join('\n    '));
-  assert(checked === 8085, 'checked ' + checked + ' P tokens, frozen record is 8085');
+  const summary = 'P1 ' + (p1checked - p1bad) + '/' + p1checked + ' tokens; P1.1 ' + p11rows + '/' + ROWS.length +
+    ' rows (' + p11tokens + ' P tokens recomputed); P1.2 ' + (p12bad === 0 ? 'ok' : p12bad + ' violations on ' + p12rows.size + ' rows');
+  if (p1bad || p11rows !== ROWS.length || p12bad) {
+    throw new Error(summary + '\n    ' + p1samples.concat(p11samples, p12samples).join('\n    '));
+  }
+  assert(p1checked === 8085, 'checked ' + p1checked + ' P tokens, frozen record is 8085');
   assert(identity === ROWS.length, identity + ' of ' + ROWS.length + ' rows keep stages.P.tokens === stages.P.details.tokens');
-  return checked + ' of ' + checked + ' accounted; identity holds on ' + identity + ' of ' + ROWS.length + ' rows';
+  return summary + '; identity holds on ' + identity + ' of ' + ROWS.length + ' rows';
 });
 
 // --- A4: surface survives ---------------------------------------------
@@ -279,6 +336,31 @@ negative('NC2 a stage publishing tokens with no origins must fail P1', () => {
   const v = p1(['they', 'are'], [], "They're here.");
   assert(!v.ok, 'P1 accepted tokens with no origins');
   return 'rejected at ' + JSON.stringify(v.bad[0]);
+});
+
+// A3.3 NC3: L's reading under P's lens. P1 accepts this on every row; P1.1
+// must reject it on every row. Shown red at row 0 before P1.1 existed:
+// published L spans end at 107, the recomputed P span ends at 108.
+negative('NC3 L\'s reading under P\'s lens must be rejected by P1.1', () => {
+  let p1accepted = 0; let rejected = 0;
+  let first = null;
+  for (let r = 0; r < ROWS.length; r++) {
+    const a = runPrefilter(ROWS[r], []).artifact;
+    const stage = { tokens: a.stages.L.tokens, origins: a.stages.L.offsets, tokenizer: 'pragmatic/whitespace+CONTRACTIONS' };
+    if (p1(stage.tokens, stage.origins, a.surface).ok) p1accepted++;
+    const fresh = pragmaticReading(a.surface);
+    if (!deepEqual(fresh.tokens, stage.tokens) || !deepEqual(fresh.origins, stage.origins)) {
+      rejected++;
+      if (!first) {
+        first = { row: r, surface: ROWS[r], published: stage.tokens, recomputed: fresh.tokens,
+          publishedSpan: stage.origins[stage.origins.length - 1], recomputedSpan: fresh.origins[fresh.origins.length - 1] };
+      }
+    }
+  }
+  assert(p1accepted === ROWS.length, 'P1 rejected only ' + p1accepted + ' of ' + ROWS.length + ' misattributed rows; the hole is not reproduced');
+  assert(rejected === ROWS.length, 'P1.1 rejected only ' + rejected + ' of ' + ROWS.length + ' misattributed rows');
+  return 'P1 accepted ' + p1accepted + '/' + ROWS.length + ' (the hole); P1.1 rejected ' + rejected + '/' + ROWS.length +
+    '; row ' + first.row + ' published span ' + JSON.stringify(first.publishedSpan) + ' vs recomputed ' + JSON.stringify(first.recomputedSpan);
 });
 
 // --- guard: the whole brief -------------------------------------------
