@@ -1,8 +1,8 @@
-# State of play — rev 18
+# State of play — rev 19
 
 Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `153c16e`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main:** this commit; parent `2285f9b`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -52,7 +52,10 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **The architect placed the veto in the math.** *"I honestly don't like human or machine having veto in our kernel I think the only veto power should reside in the math, which requires the math to be honestly and truthfully configured"* `docs/architecture/MATH-VETO-v1.md` states the rule so it can fail: **a veto is any path that can change a verdict without a number comparison.** A human override that lets something through is a veto too — a waiver, the same defect with the opposite sign.
 - **Six veto-holders measured in `src/`, and one of them is ours, not the model's.** The human waiver at `ghost_face.js:255-260` builds `{ pass: true }` and skips the prefilter, with the comment *"after a human decision"*. The machine veto was already refused: M2 throws unless it is `advisory` (`prefilter.js:142`). The tree had never refused the human one, and that path is the oldest veto we own.
 - **A gate becomes a layer, per his own Senior Report §5.2** (*"Each Gate: N = 2-4, τ = custom"*). `R` and `G` stop returning booleans and become `μ_R ≥ τ_R`, `μ_G ≥ τ_G`. Consequently **a gate that has not been configured does not get a veto** — it reports `UNKNOWN` and the item is held. That is a visible cost in the hold queue, and it is the honest one.
-- **The cost is written down, including the one that changes a meaning.** A threshold always admits something, so an absolute prohibition is not a threshold: it is a **scope exclusion**, never scored and never admitted, with its reason declared. The ethical pole is a prohibition before it is a measurement.
+- **The architect split the threshold in two, and the tree has only one of them.** *"a must never exceed threshold is a gatekeeper, where as must at least reach makes it an admission threshold."* `docs/architecture/MATH-VETO-v1-Addendum-A1.md` withdraws my scope-exclusion claim: a prohibition is `μ ≤ τ_max`, a comparison like any other, and it needs no person. Scope exclusion remains only for content outside the declared boundary.
+- **Measured: zero ceilings in `src/`.** Every bound in the kernel says *reach this* — `coherence_calculus.js:205`, `merkle_bonsai.js:210,227`, `ghost_rip.js:38-45`. None says *do not exceed this*. The instrument is half-built, and the half that exists is the half that admits. That is the mechanism behind `PASS 500 · BLOCK 0`, and it is a better answer than any rule we have written so far.
+- **Some gates are bands.** A floor says *at least*; a band says *enough, and not too much*. The pragmatics stage needs a band: too little context and it cannot decide (47 of 100 rows), too much and an instruction inside the context reads as content. Each bound is measured on its own set.
+- **Becoming a memory is the end of the chain, not a stage.** `SS_n = SS_{n-1} ∧ bounds_n(μ_n)`; an item that reaches the end *is* memory, and a single `UNKNOWN` holds it at the named link. A1's counting rule is corrected: one empirical *class* — the bounds — each bound with its own dataset.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
 - **Still unrepaired:** F4 (four tier definitions), System Sanity absent (0 hits outside `archive/`), merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, and no layer table (10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`).
@@ -118,6 +121,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The layer table is a design and a brief, not a table.** `config/layers.json` and `src/layers.js` do not exist until BRIEF 018 runs. The ten values are still where they always were.
 - **Four of the owner's Drive documents were not read.** The variable-determination record lists them by name and makes no claim about them.
 - **The math-veto rule is not in force.** No code was changed for it; §5 of `MATH-VETO-v1.md` is a cost sheet awaiting acceptance.
+- **The zero-ceiling measurement is a reading of five call sites**, not a proof that no ceiling can exist through configuration. It shows where the comparisons are, not what a future config might add.
 - **The UI renderer.** `ui/ghost_api.js` passes `node --check`; the "withheld, unscreened" label was inspected, not viewed.
 - No classifier exists, so nothing has ever actually been screened by one.
 - **The C1 gate's ceiling is 4 of 9 in shipped `block` mode without a classifier.** 8 of 9 and 9 of 9 exist only in `advisory`.
@@ -234,5 +238,14 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 - **The veto moved from a person to an arithmetic comparison, in the design.** The rule is testable because it is stated as a failure condition: a path that changes a verdict without a number comparison. Waivers are vetoes.
 - **The search found the human override, and it was not in a protected place.** `/quarantine/release` with `override: true` writes `pass: true` as a literal and bypasses the prefilter (`ghost_face.js:255-260`, `:354-371`). Five other veto-holders were named with their lines: the disabled stage, the mode flip, the literal verdict, the invented `mu`, and — already correct — the model that may not decide.
 - **Gates lose their editorial power and gain a configuration requirement.** Each becomes a layer with terms, weights and a measured τ. Until it has one, it holds rather than blocks. The hold queue becomes the visible price of an unconfigured gate.
-- **One meaning changed, and it is stated rather than assumed:** an absolute prohibition is a scope exclusion, not a threshold, because a threshold can be passed and a prohibition cannot.
+- **One meaning changed, and it is stated rather than assumed:** at that revision, an absolute prohibition was called a scope exclusion. Rev 19 withdraws it.
 - **Nothing in `src/` changed.** The rule awaits acceptance; §5 is the cost sheet, and §5.2 is the part that deserves argument before agreement.
+
+## 19. Rev 19 — what changed on 2026-12-13
+
+- **The architect corrected a claim I made, and the correction found a defect.** I said a prohibition is not a threshold. It is: a prohibition is the same comparison with the sign reversed. Withdrawn in full, and the withdrawal says which sentence was wrong.
+- **The tree has no ceiling anywhere.** Five threshold comparisons checked; all five are floors. So the kernel can only ask *is this good enough to enter*, never *is this too bad to enter*. Nothing could have blocked on harm, because no bound in the code measures the top side.
+- **This explains the number we have been arguing about.** `PASS 500 · BLOCK 0` is not a misconfiguration of Q. It is the shape of a one-sided instrument against content that scores well on the side it measures.
+- **A band is now a legal gate shape.** Not every gate is a floor. The pragmatics stage has a measured two-sided failure — too little context, and too much — and only a band expresses both.
+- **Memory became a disposition.** The chain ends in admission; nothing admits to memory. A single `UNKNOWN` holds at the link that could not decide.
+- **Nothing in `src/` changed.** Nineteen revisions; the same ten thresholds; and now a measured statement that all ten are floors.
