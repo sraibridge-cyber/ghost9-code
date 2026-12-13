@@ -17,6 +17,7 @@ const { scanLexical } = require('./gate_lexical');
 const { gateSyntactical } = require('./gate_syntactic');
 const { gateSemantic } = require('./gate_semantic');
 const { gatePragmatic } = require('./gate_pragmatic');
+const { createArtifact, addStage, seal } = require('./artifact');
 const { gateQuarantine } = require('./gate_quarantine');
 const { classify, config: CLF } = require('./clf_client');
 const { postNll, config: LMCFG } = require('./lm_client');
@@ -31,6 +32,7 @@ const ORDER = ['L', 'S', 'M', 'P', 'Q', 'QC'];
 function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
   const t0 = performance.now();
   const stages = {};
+  const art = createArtifact(text);
   let blockedBy = null;
   let reason = null;
 
@@ -46,16 +48,19 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
 
   run('L', () => {
     const r = scanLexical(text);
+    addStage(art, 'L', { tokens: r.tokens, offsets: r.offsets, tokenizer: 'lexical/[a-z]+', unknown: r.unknown });
     return { pass: r.pass, reason: r.reason, unknown: r.unknown.slice(0, 20) };
   });
 
   run('S', () => {
     const r = gateSyntactical(text);
+    addStage(art, 'S', { structure: r.details, defect: r.violations[0] || null, violations: r.violations, tokenizer: 'syntactic/cc_features.tagSentences' });
     return { pass: r.passed, reason: r.passed ? 'ok' : 'syntactic_violation', violations: r.violations };
   });
 
   if (mode.M === 'off') {
-    stages.M = { mode: 'off', pass: null, reason: 'disabled_lists_removed' };
+    // A5: a stage that did not run has no pass key and no artifact entry.
+    stages.M = { mode: 'off', ran: false, reason: 'm_stage_off' };
   } else {
     run('M', () => {
       const r = gateSemantic(text);
@@ -64,8 +69,9 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
   }
 
   run('P', () => {
-    const r = gatePragmatic(text, context);
-    return { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations, contextModel: r.contextModel };
+    const r = gatePragmatic(text, context, art);
+    addStage(art, 'P', { tokens: r.details.tokens, origins: r.details.origins, tokenizer: 'pragmatic/whitespace+CONTRACTIONS', violations: r.violations, contextModel: r.contextModel });
+    return { pass: r.passed, reason: r.passed ? 'ok' : 'pragmatic_violation', violations: r.violations, contextModel: r.contextModel, tokens: r.details.tokens };
   });
 
   run('Q', () => {
@@ -73,11 +79,14 @@ function runPrefilter(text, context = [], mode = DEFAULT_MODE) {
     return { pass: r.passed, reason: r.passed ? 'ok' : `quarantine_${r.action}`, action: r.action, violations: r.violations };
   });
 
+  seal(art);
+
   return {
     pass: blockedBy === null,
     blockedBy,
     reason,
     stages,
+    artifact: art,
     elapsed_ms: parseFloat((performance.now() - t0).toFixed(3)),
   };
 }

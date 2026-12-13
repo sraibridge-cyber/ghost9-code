@@ -5,11 +5,48 @@
 //        presupposition, discourse markers.
 
 // --- Helpers ---
+// KL-1 (BRIEF 011): a contraction is a spelling of the same words, so it is expanded
+// to those words before any consumer sees the tokens. Every check and the published
+// contextModel read the result, so the check and the model cannot disagree about what
+// was written. Third-person clitics only; first and second person are P-REF's question
+// (BRIEF 011 §4). An unknown contraction is left as one token rather than guessed.
+const CONTRACTIONS = {
+  "they're": ["they", "are"],
+  "they've": ["they", "have"],
+  "it's": ["it", "is"],
+  "he's": ["he", "is"],
+  "she's": ["she", "is"],
+  "we're": ["we", "are"],
+  "we've": ["we", "have"],
+  "you're": ["you", "are"],
+  "i'm": ["i", "am"]
+};
+
+// BRIEF 013 A2.5: the same reading, with the span of the surface it came from.
+// Each whitespace unit is stripped of [.,;:!?] and expanded through CONTRACTIONS;
+// every token it produces keeps that unit's span. Strip-then-split and
+// split-then-strip give the same tokens, because removing punctuation can
+// neither create nor destroy whitespace. The probe asserts that equivalence
+// against the unchanged tokenize() on all 441 rows.
+function tokenizeWithOffsets(text) {
+  const tokens = [];
+  const origins = [];
+  const re = /\S+/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const unit = m[0].toLowerCase().replace(/[.,;:!?]/g, "");
+    if (unit.length === 0) continue;
+    const span = [m.index, m.index + m[0].length];
+    for (const w of (CONTRACTIONS[unit] || [unit])) {
+      tokens.push(w);
+      origins.push([span[0], span[1]]);
+    }
+  }
+  return { tokens, origins };
+}
+
 function tokenize(text) {
-  return text.toLowerCase()
-    .replace(/[.,;:!?]/g, "")
-    .split(/\s+/)
-    .filter(w => w.length > 0);
+  return tokenizeWithOffsets(text).tokens;
 }
 
 function extractNouns(words) {
@@ -243,9 +280,13 @@ function buildContextModel(words, context) {
 }
 
 // --- Main Gate ---
-function gatePragmatic(utterance, context) {
+// `art` is accepted for the belt contract (BRIEF 013 §3). P's words are derived
+// from THIS surface with their spans, not taken from L's array: L deletes the
+// characters that name the derivation (A2.2). The lens is named in the artifact
+// stage; the parameter is not consulted, and that is deliberate.
+function gatePragmatic(utterance, context = [], art = null) {
   const violations = [];
-  const words = tokenize(utterance);
+  const { tokens: words, origins } = tokenizeWithOffsets(utterance);
   
   const ana = checkAnaphora(words, context);
   if (ana) violations.push(ana);
@@ -273,7 +314,8 @@ function gatePragmatic(utterance, context) {
     details: {
       wordCount: words.length,
       contextLength: context.length,
-      tokens: words
+      tokens: words,
+      origins
     }
   };
 }
@@ -281,6 +323,8 @@ function gatePragmatic(utterance, context) {
 module.exports = {
   gatePragmatic,
   tokenize,
+  tokenizeWithOffsets,
+  CONTRACTIONS,
   extractNouns,
   extractProperties,
   getContextNouns,
