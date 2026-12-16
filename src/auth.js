@@ -181,7 +181,9 @@ function operatorToken() {
     if (existing && verifyEphemeralToken(existing)) return existing;
   }
   const token = generateEphemeralToken('operator');
-  const tmp = OPERATOR_FILE + '.tmp';
+  // Unique per write: two processes starting at once must not share one temp
+  // path, or the first rename removes the second process's file (BRIEF 021).
+  const tmp = `${OPERATOR_FILE}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`;
   fs.writeFileSync(tmp, token + '\n', { mode: 0o600 });
   fs.renameSync(tmp, OPERATOR_FILE);
   try { fs.chmodSync(OPERATOR_FILE, 0o600); } catch {}
