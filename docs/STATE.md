@@ -1,8 +1,8 @@
-# State of play — rev 20
+# State of play — rev 21
 
-Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
+Last written by PM Buff: 2026-12-16 (rev 21; rev 20 was 2026-12-13). Live page, corrected in place. When this page and **Calibration Record 001** disagree, the record wins and this page gets an addendum line.
 
-**Main:** this commit; parent `ce5c672`. **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
+**Main at rev 21:** `50066fc`; this refresh sits above it (its parent is `43010c5`, which carries `ACCEPTANCE-020`, BRIEF 021 and BRIEF 022). **Merged:** the belt, `d289ec5` (parents `70af56e` + `b2a7835`). **The census (`6ba2678`):** 36 modules, **17 WIRED, 20 ORPHAN, 0 STUB, 0 UNKNOWN**. **Open branches:** `fix/q-scope` @ `29e9b0a` (C2b, on the remote, 2 ahead); `audit/cc-v4-calibration` @ `5ced8f8` (1 ahead, docs and a tool); `fix/screen-contract` @ `3131254` and `feat/p-context-model` @ `af25976` (both **0 ahead**); `feat/belt` (merged, kept as the record of the run).
 
 > **Fetch rule, added rev 6.** A claim about the tree is only as good as the fetch behind it. Every report that says a file or commit is absent prints `git remote -v` and `git ls-remote origin main` first. On 2026-12-04 a report declared `1c3f884` and BRIEF 013 absent while both were on `main`; the clone had not fetched.
 
@@ -57,7 +57,7 @@ Last written by PM Buff: 2026-12-13. Live page, corrected in place. When this pa
 - **Becoming a memory is the end of the chain, not a stage.** `SS_n = SS_{n-1} ∧ bounds_n(μ_n)`; an item that reaches the end *is* memory, and a single `UNKNOWN` holds it at the named link.
 - **Contract and layout set, on `main`.** `GATE-CONTRACT-v1` + A1–A5 and `DOMAIN-LAYOUT-v1` + A1 + `v2` + `v2-A2`.
 - **Working instructions are three rules longer.** `AGENTS.md` §9 adds R12, R12.1 and R12.2.
-- **Still unrepaired:** F4 (four tier definitions), System Sanity absent, merge carries no provenance, spectral graph unreachable, M has two bodies and its mode is a constant, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, and no layer table (10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`).
+- **Still unrepaired at rev 21, re-read at `50066fc`:** F4 (four tier definitions), System Sanity absent, spectral graph unreachable, `|| 'STM'` at 10 in `src/` and 3 in `ui/`, the human override that writes `pass: true` at `ghost_face.js:261-263`, the zero-weight guard at `coherence_calculus.js:190`, `mu = 0.943` as a default at `merkle_bonsai.js:35,119`, and no layer table on disk (`config/layers.json` and `src/layers.js` do not exist; BRIEF 018 is written, not run; 10 stored thresholds, 3 literals in `src/`, 1 derived, 2 copies in `ui/`). Closed since rev 20: M has one body with `mode: run`, `enforcement: block` (014 + A2, accepted); the entry path publishes provenance (016/017 accepted); M holds 0 of 500 (019).
 
 ## 2. The numbers that matter, verified
 
@@ -106,6 +106,10 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 | **C2c / C9 / C4 / C7 / C8** | queued | Settle, population audit, thresholds, merge measured, provenance. C5 and C6 are M1. |
 | **C2b — Q pattern scope** | done in content, on the remote | A7 green; Q3/Q4 stay `KNOWN_LIMIT`. Merge is M2. |
 | **C2d / C2a.2** | latent | Gap mechanism for `keep X from Y`; unknown screen label. |
+| **D1 — BRIEF 014 + A1–A4, and BRIEF 019** | **accepted** `1fad652` (`ACCEPTANCE-019-2026-12-13`) | belt 8/8; M on, `mode: run`, `enforcement: block`; three shapes closed: 0 held of 500, T1 10/10, precision 36/36. |
+| **BRIEF 020 + Addendum A1 — the harness names a dead child** | **accepted** `43010c5` (`ACCEPTANCE-020-2026-12-16`) | `7081e64` + `c49bf87` (`run.js` only, 66+/11−), merged `e1769f7`. PM reproduced the red at `7081e64`: 8,064 ms, `timed out`. After, at `50066fc`: 116 ms with the face's code 1 and words; clean path 19/0, three runs. |
+| **BRIEF 021 — the operator token has one temp name** | **issued** `43010c5`, next | `docs/briefs/BRIEF-021-operator-token-race.md`, 4,183 B, sha3-512 `3345311280879b1a…`. Red reproduces: 80 ms injected stall before the rename, two processes, 3 of 3 `ENOENT` (`ACCEPTANCE-020` F2). Scope: `src/auth.js` and a probe in `tests/e2e/`. |
+| **BRIEF 022 — a silent held port must fail, not hang** | **issued** `43010c5`, after 021 | `docs/briefs/BRIEF-022-harness-silent-holder.md`, 3,042 B, sha3-512 `9df71f55d59d328a…`. Red: holder accepts TCP and never answers; suite hangs past 20 s (`ACCEPTANCE-020` F1). Scope: `tests/regression/run.js` only. |
 
 ## 4. Two residuals, so neither is "fixed" by mistake
 
@@ -132,12 +136,21 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 6. Next actions
 
-1. **D1 — run BRIEF 014 with its Addendum A1** (`7890084` + `2642199`): one body for M, `mode: run`, `enforcement: block`, the WordNet body archived, 100 fixtures, red first. Every row M flags printed and hand-judged.
-2. **D2 — BRIEF 016** (`cb9137d6…` + `3f86be98…`) on the tree 014 leaves: A9 proves the session was additive.
-3. **D3 — BRIEF 017** (`d77c5cab…`) when 016 is accepted: the doors close, every suite carries a token.
-4. **L1 — BRIEF 018** (`801a1a02…`, A1 `6b570673…`, A2 `1f5ff8a3…`) after D3. Then D4–D7, then the 400 labels.
-5. **The ceiling work is unqueued and should not stay that way.** `cc_structure` is a declared orphan holding a working ceiling; QC is the documented reference. One session wires the structural ceiling and writes the bound for one gate that currently denies.
+1. **BRIEF 021 — the operator token has one temp name** (`3345311280…`), next for Code Buff. Base `50066fc`. Red is the injected stall, 3 of 3.
+2. **BRIEF 022 — a silent held port must fail, not hang** (`9df71f55…`), after 021. Different file, different job.
+3. **L1 — BRIEF 018** (`801a1a02…`, A1 `6b570673…`, A2 `1f5ff8a3…`) after 022, carrying `replication`, `reproduced`, `config_hash`, `read_at`. Then D4–D7, then the 400 labels.
+4. **The ceiling work is unqueued and should not stay that way.** `cc_structure` is a declared orphan holding a working ceiling; QC is the documented reference. One session wires the structural ceiling and writes the bound for one gate that currently denies.
+5. **Queued, not issued:** missing dependency becomes UNKNOWN, not a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7); name the two 441-row digests so they cannot be compared by mistake (`VERIFICATION` F1).
 
 ## 7. Where the rest of this record is
 
-Revisions 7 to 20 — every dated section from 2026-12-05 to today — are in **`docs/STATE-HISTORY.md`**, verbatim and append-only. Section numbering continues across the two files, so `STATE §13` means the same thing it always meant. This page is the live state and is the only part that changes in place; the history file only grows at the end.
+Revisions 7 to 20 — every dated section from 2026-12-05 to then — are in **`docs/STATE-HISTORY.md`**, verbatim and append-only. Rev 21's changes are §8 below and have not yet been copied into the history file. Section numbering continues across the two files, so `STATE §13` means the same thing it always meant. This page is the live state and is the only part that changes in place; the history file only grows at the end.
+
+## 8. Rev 21 — 2026-12-16: the queue and the record brought current
+
+- **The record now has an address book and a routing rule.** `docs/MAP.md` (`fcea15f`, refreshed `43010c5`) lists nodes, edges, live numbers and the state of each. `AGENTS.md` §13 (`50066fc`) makes **R22** official: a claim goes to the asset that can prove it; the record keeps the address; the architect is the bridge between the two machines (R22.1); the map is refreshed, not remembered (R22.2). Where this page and MAP disagree about a live number, MAP says the address is right.
+- **Rules since rev 20, all in `AGENTS.md`:** R19 and R20 (§11, `00c8573`), R21 (§12, `f3a5132`), R22 (§13, `50066fc`). R1–R22 stand.
+- **Accepted since rev 20:** BRIEF 014 with A2–A4 and BRIEF 019 at `1fad652` (`ACCEPTANCE-019-2026-12-13`): M holds 0 of 500, belt 8/8, precision 36/36. BRIEF 020 Addendum A1 at `43010c5` (`ACCEPTANCE-020-2026-12-16`): harness `c49bf87`, merged `e1769f7`; PM reproduced the red at `7081e64` (8,064 ms, `timed out`), after 116 ms with the face's exit code and words; 19/0 on three clean runs.
+- **Issued at `43010c5`:** **BRIEF 021** (`3345311280879b1a…`): the operator token has one fixed temp name, `src/auth.js:183-186`; the race reproduces under an 80 ms injected stall, 3 of 3 `ENOENT`; scope `src/auth.js` plus a probe. **BRIEF 022** (`9df71f55d59d328a…`): a held port that accepts TCP and never answers makes the harness hang; `localRequest` has no timeout; scope `tests/regression/run.js` only.
+- **`src/` is unchanged since `1fad652`.** The ten thresholds are the same. Re-read at `50066fc`: `config/layers.json` and `src/layers.js` do not exist; `|| 'STM'` is 10 in `src/` and 3 in `ui/`; the human override still writes `pass: true` at `ghost_face.js:261-263`; the zero-weight guard is at `coherence_calculus.js:190`; `mu = 0.943` is still a default at `merkle_bonsai.js:35,119`.
+- **This section was added to the live page; `docs/STATE-HISTORY.md` has not yet received it.**
