@@ -144,7 +144,7 @@ Reproduced from a clean tarball at `5ced8f8`, Node v26.13.1, `npm install` exit 
 
 ## 7. Where the rest of this record is
 
-Revisions 7 to 20 — every dated section from 2026-12-05 to then — are in **`docs/STATE-HISTORY.md`**, verbatim and append-only. Rev 21's changes are §8 below and have not yet been copied into the history file. Section numbering continues across the two files, so `STATE §13` means the same thing it always meant. This page is the live state and is the only part that changes in place; the history file only grows at the end.
+Revisions 7 to 21 — every dated section from 2026-12-05 to then — are in **`docs/STATE-HISTORY.md`**, verbatim and append-only. Rev 21's changes are §8 below; `docs/STATE-HISTORY.md` §21 carries the same facts (appended at `1318752`). Section numbering continues across the two files, so `STATE §13` means the same thing it always meant. This page is the live state and is the only part that changes in place; the history file only grows at the end.
 
 ## 8. Rev 21 — 2026-12-16: the queue and the record brought current
 
@@ -153,4 +153,4 @@ Revisions 7 to 20 — every dated section from 2026-12-05 to then — are in **`
 - **Accepted since rev 20:** BRIEF 014 with A2–A4 and BRIEF 019 at `1fad652` (`ACCEPTANCE-019-2026-12-13`): M holds 0 of 500, belt 8/8, precision 36/36. BRIEF 020 Addendum A1 at `43010c5` (`ACCEPTANCE-020-2026-12-16`): harness `c49bf87`, merged `e1769f7`; PM reproduced the red at `7081e64` (8,064 ms, `timed out`), after 116 ms with the face's exit code and words; 19/0 on three clean runs.
 - **Issued at `43010c5`:** **BRIEF 021** (`3345311280879b1a…`): the operator token has one fixed temp name, `src/auth.js:183-186`; the race reproduces under an 80 ms injected stall, 3 of 3 `ENOENT`; scope `src/auth.js` plus a probe. **BRIEF 022** (`9df71f55d59d328a…`): a held port that accepts TCP and never answers makes the harness hang; `localRequest` has no timeout; scope `tests/regression/run.js` only.
 - **`src/` is unchanged since `1fad652`.** The ten thresholds are the same. Re-read at `50066fc`: `config/layers.json` and `src/layers.js` do not exist; `|| 'STM'` is 10 in `src/` and 3 in `ui/`; the human override still writes `pass: true` at `ghost_face.js:261-263`; the zero-weight guard is at `coherence_calculus.js:190`; `mu = 0.943` is still a default at `merkle_bonsai.js:35,119`.
-- **This section was added to the live page; `docs/STATE-HISTORY.md` has not yet received it.**
+- **This section was added to the live page; `docs/STATE-HISTORY.md` §21 carries the same facts (appended at `1318752`).**
