@@ -1,7 +1,7 @@
 # MEMORY — the permanent project knowledge
 
-**Read this first in every session. Then `docs/STATE.md`. Then the brief.**
-Written 2026-12-13, at `main` = the commit that adds this page. Repository: `sraibridge-cyber/ghost9-code`. Owner: **Kyle S. Whitlock**, CSS Labs. He is the architect; he sets policy, thresholds by signature, and scope. Nothing here overrides him.
+**Read this first in every session. Then `docs/MAP.md` (where each number lives). Then `docs/STATE.md`. Then the brief.**
+Written 2026-12-13; refreshed 2026-12-16 at `50066fc` (R1–R22, MAP, the queue at rev 21). Repository: `sraibridge-cyber/ghost9-code`. Owner: **Kyle S. Whitlock**, CSS Labs. He is the architect; he sets policy, thresholds by signature, and scope. Nothing here overrides him.
 
 ---
 
@@ -49,24 +49,26 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 - **Hierarchy equivalence holds** to `1.76e-15` between nested and flat aggregation on real text.
 - **500-row reading, 2026-12-13** (`corpus_round1_500.json`, 500 rows, sha3 `f6a44086…`): M held **4**, all false blocks (ids 62, 412, 414, 419); after BRIEF 019, **0 held of 500**. Stages L,S,M,P,Q only. The A1 prediction of 20 came from a pre-014 tree; 4 was the measured count. **014 and 019 are accepted** (`ACCEPTANCE-019-2026-12-13`).
 - **Dependencies, measured 2026-12-13.** `wordnet-db` is load-bearing: without it the lexical gate passes `0/441` where it passed `240/261` and `165/180`. `wink-pos-tagger` moves **no verdict and no `μ` on 514 rows**; it only moves a violation counter that never reaches a threshold. Ruling: WordNet admitted as pinned data with an UNKNOWN path; wink not admitted. See `DEPENDENCY-RULING-v1`.
-- **Defects still unrepaired:** the human waiver at `ghost_face.js:255-260` writes `pass: true`; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
+- **Harness, measured 2026-12-16** (`ACCEPTANCE-020-2026-12-16`): BRIEF 020 Addendum A1 accepted (`c49bf87`, merged `e1769f7`): a held port that answers 503 now fails in ~0.1 s with the child's exit code and words (red at `7081e64`: 8,064 ms `timed out`); 19/0 on three clean runs. **Open:** a port held by a listener that accepts TCP and never answers makes the suite hang (`localRequest` has no timeout) — BRIEF 022. The startup failure seen once in 20 suite runs is the operator-token temp path, `src/auth.js:183-186` (one fixed `.tmp` name, two processes rename it); it reproduces 3 of 3 under an 80 ms injected stall — BRIEF 021.
+- **Defects still unrepaired:** the human override at `ghost_face.js:261-263` writes `pass: true`; `mu = 0.943`; the zero-weight guard at `coherence_calculus.js:190` that collapses `μ` for a score carrying no weight; LM/HV readings dropped on `!pre.pass` (47 of 100 rows); `|| 'STM'` 10 in `src/`, 3 in `ui/`.
 
 ## 5. Where things live
 
 | path | what it is |
 |---|---|
 | `docs/MEMORY.md` | this page |
-| `docs/STATE.md` | live state, queue, next actions |
-| `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only |
+| `docs/MAP.md` | the address book: nodes, edges, live numbers, and the state of each (R22). If MAP and an address disagree, the address is right |
+| `docs/STATE.md` | live state, queue, next actions (rev 21, 2026-12-16) |
+| `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only (rev 21 not yet copied there) |
 | `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2 + **A3 (replication)** + **A4 (checked where it decides)**, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
-| `docs/briefs/` | BRIEF 013–020 and their addenda; issued means committed with a hash in the queue |
-| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13`, `ACCEPTANCE-019-2026-12-13` |
-| `AGENTS.md` | the rules: **R1–R21**. Read §9–§12 before writing a record |
+| `docs/briefs/` | BRIEF 013–022 and their addenda; issued means committed with a hash in the queue |
+| `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13`, `ACCEPTANCE-019-2026-12-13`, `ACCEPTANCE-020-2026-12-16` |
+| `AGENTS.md` | the rules: **R1–R22**. Read §9–§13 before writing a record |
 | `files/drive/` | the architect's four CC/SS documents, hashed |
 
 ## 6. The queue, in order
 
-D1 (014 + A1 + A2 + A3 + A4) and BRIEF 019 are **accepted**; D2 (016) and D3 (017) accepted. Next: **BRIEF 020 A1** (the harness reports a dead child instead of a timeout) → L1 (018, layer table phase 1, now carrying `replication`, `reproduced`, `config_hash`, `read_at`) → D4–D7 → the 400 labels. **Nothing reorders this for convenience.** Each is one session with its own red.
+D1 (014 + A1–A4), BRIEF 019, D2 (016), D3 (017) and BRIEF 020 A1 are **accepted**; BRIEF 020 A1 accepted 2026-12-16 (`ACCEPTANCE-020-2026-12-16`). Next: **BRIEF 021** (operator-token temp name, red reproduces 3 of 3, `3345311280…`) → **BRIEF 022** (silent held port hangs the harness, `9df71f55…`) → L1 (018, layer table phase 1, now carrying `replication`, `reproduced`, `config_hash`, `read_at`) → D4–D7 → the 400 labels. Both 021 and 022 are **issued** at `43010c5`, hashes in the STATE queue. **Nothing reorders this for convenience.** Each is one session with its own red.
 Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, for L, S and M (`DEPENDENCY-RULING-v1` §7); (b) name the two 441-row digests so they cannot be compared by mistake (`VERIFICATION` F1).
 
 ## 7. The traps — things that look true and are not
@@ -80,14 +82,16 @@ Queued, not issued: (a) missing dependency becomes UNKNOWN, not a load crash, fo
 7. **A zero from a search is a fact about the search** (R13).
 8. **A test outside the repository is not evidence.** 891 tests once "existed" only in a chat.
 9. **"Stdlib only" is not the state of the tree.** Three gates cannot load without a 35 MB npm dictionary. See `DEPENDENCY-RULING-v1`.
-10. **A dead server is reported as a timeout.** Hold port 7766 and the suite waits 8 s, then says `timed out` — never `address in use`. Deterministic on two machines. The 3-of-5 timing failure did not reproduce for either agent afterwards: **unexplained**, not a rule (`BRIEF-020-Addendum-A1`).
+10. **A dead server is reported as a timeout — closed for a port that answers, open for one that stays silent.** Fixed by 020-A1 (`c49bf87`): a 503 holder now fails in ~0.1 s with the child's code and words. A holder that accepts TCP and never answers still hangs the suite — BRIEF 022. The startup flake (1 in 20 suite runs at `c49bf87`; 3 of 5 once on 2026-12-13) is the operator-token temp path, `src/auth.js:183-186`: one fixed `.tmp` name, both doors rename it; reproduces 3 of 3 under an 80 ms injected stall (`ACCEPTANCE-020` F2) — BRIEF 021.
 11. **One sighting is not a rule** (R19). Three claims fell over in one day because each was one look: a ceiling, a corpus, a race.
 12. **A document is not proof.** His guide said `0.9430` as an illustration; the code made it a gate. Reading what he wrote is not the same as checking what the tree does (R21).
+13. **A map that copies a value will drift.** `docs/MAP.md` holds addresses; the address is the proof, the map is a signpost (R22).
+14. **A red that needs a widened window is still a red, if the widening is printed.** The operator-token race is shown by an 80 ms stall injected before the rename; the injection is named and is not the cause — the probe passes without it (R22, R12.1).
 
 ## 8. How to start a session
 
 1. `git ls-remote origin main` and fetch. A claim about the tree without a fetch is a rumour.
-2. Read this page, then `docs/STATE.md`, then the brief.
+2. Read this page, then `docs/MAP.md`, then `docs/STATE.md`, then the brief.
 3. State the one job. One job per session.
 4. Write the expected table before the run.
 5. **Run the red once before issuing the brief** (R19.1). A red that already passes is not a red.
