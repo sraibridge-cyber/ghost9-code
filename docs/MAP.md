@@ -1,6 +1,6 @@
 # MAP — the address book
 
-**Refreshed 2026-12-13 · `main` = `ad0bf95` · governed by R22.**
+**Refreshed 2026-12-16 · `main` = `50066fc` · governed by R22.**
 
 This file does not hold numbers. It holds **where each number lives**, so a reader can go and check it. A copy of a value here would drift; an address cannot.
 
@@ -42,15 +42,17 @@ Each row is a command that can be run at that commit. Paste it, compare the outp
 
 | number | value | address |
 |---|---|---|
-| regression | 19 passed, 0 failed | `node tests/regression/run.js` @ `1fad652` |
-| belt | 8 of 8 | `node tests/e2e/belt_probe.js` @ `1fad652` |
-| M-gate 2×2 | 9 of 9 | `node tests/e2e/m_gate_probe.js` @ `1fad652` |
-| M shapes | 6 of 6 | `node tests/e2e/m_shapes_probe.js` @ `1fad652` |
-| 500-row M held | 0 of 500 | `node tests/e2e/corpus_500_probe.js` @ `1fad652` |
+| regression | 19 passed, 0 failed | `node tests/regression/run.js` @ `50066fc` |
+| regression, held port | fails in about 0.1 s, names the child | same command, 7766 held by a 503 listener; table in `docs/validation/ACCEPTANCE-020-2026-12-16.md` §2 |
+| belt | 8 of 8 | `node tests/e2e/belt_probe.js` @ `50066fc` |
+| M-gate 2×2 | 9 of 9 | `node tests/e2e/m_gate_probe.js` @ `50066fc` |
+| M shapes | 6 of 6 | `node tests/e2e/m_shapes_probe.js` @ `50066fc` |
+| 500-row M held | 0 of 500 | `node tests/e2e/corpus_500_probe.js` @ `50066fc` |
 | corpus bytes | 500 rows, 32,429 B | `sha3-512 tests/data/corpus_round1_500.json` = `f6a44086…` |
 | guard digest | `a4452705…` | printed by the belt probe |
 | 441-row digest | `a4452705…` | printed by the m_gate probe, **different projection** from `489f26cd…` and `808ceee1…` |
 | QC ceiling | `0.007265` | `config/clf.json`, two sets in two roles |
+| operator-token race | ENOENT on rename under an 80 ms injected stall, 3 of 3 | `docs/briefs/BRIEF-021-operator-token-race.md` §1 |
 
 ## 4. The chart — decided, proposed, unknown
 
@@ -62,7 +64,8 @@ Each row is a command that can be run at that commit. Paste it, compare the outp
 | lexical gate without WordNet | **UNKNOWN** | fails closed, admits nothing |
 | M's three shapes | **closed** | 0 held of 500, true conflicts still held |
 | QC, LM, HV on the sync path | **not exercised** | no classifier in this environment |
-| regression readiness | **unexplained** | 3 of 5 once; not reproduced since |
+| startup failure at 1 in 20 suite runs | **mechanism named** | fixed temp path `src/auth.js:183-186`; reproduces under an injected stall; not fixed — BRIEF 021 written |
+| harness on a silent held port | **open** | hangs; `localRequest` has no timeout; BRIEF 022 written |
 
 ## 5. What is not in this file
 
