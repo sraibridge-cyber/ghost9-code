@@ -59,7 +59,7 @@ A sovereign admission kernel for text. Content passes a chain of gates, each of 
 | `docs/MEMORY.md` | this page |
 | `docs/MAP.md` | the address book: nodes, edges, live numbers, and the state of each (R22). If MAP and an address disagree, the address is right |
 | `docs/STATE.md` | live state, queue, next actions (rev 21, 2026-12-16) |
-| `docs/STATE-HISTORY.md` | dated revisions 7–20, append-only (rev 21 not yet copied there) |
+| `docs/STATE-HISTORY.md` | dated revisions 7–21, append-only |
 | `docs/architecture/` | `LAYER-TAU-v1` + A1 + A2 + **A3 (replication)** + **A4 (checked where it decides)**, `VARIABLE-DETERMINATION-v1`, `DESIGN-LESSONS-v1`, `MATH-VETO-v1` + A1 + A2, `DEPENDENCY-RULING-v1` |
 | `docs/briefs/` | BRIEF 013–022 and their addenda; issued means committed with a hash in the queue |
 | `docs/validation/` | the census, the debt disposition, the reports, the ceiling audit, `VERIFICATION-014-016-017-2026-12-13`, `ACCEPTANCE-019-2026-12-13`, `ACCEPTANCE-020-2026-12-16` |
